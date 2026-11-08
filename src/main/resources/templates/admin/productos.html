@@ -90,6 +90,22 @@
             background: #503b87;
         }
 
+        /* BOTÓN DE CUPONES */
+        .btn-cupones {
+            display: inline-block;
+            background: #d63384;
+            color: white;
+            padding: 12px 18px;
+            border-radius: 7px;
+            text-decoration: none;
+            font-weight: bold;
+            transition: background 0.2s ease;
+        }
+
+        .btn-cupones:hover {
+            background: #ad2168;
+        }
+
         table {
             width: 100%;
             border-collapse: collapse;
@@ -188,8 +204,9 @@
 
         <div>
             <h1>Administración de Cristina Shop</h1>
+
             <p class="admin-subtitulo">
-                Gestiona los productos, pedidos y sucursales de tu tienda.
+                Gestiona los productos, pedidos, sucursales y cupones de tu tienda.
             </p>
         </div>
 
@@ -206,6 +223,10 @@
 
             <a th:href="@{/admin/estadisticas}" class="btn-estadisticas">
                 📊 Estadísticas
+            </a>
+
+            <a th:href="@{/admin/cupones}" class="btn-cupones">
+                🎟️ Gestionar cupones
             </a>
 
             <a th:href="@{/admin/productos/nuevo}" class="btn-admin">

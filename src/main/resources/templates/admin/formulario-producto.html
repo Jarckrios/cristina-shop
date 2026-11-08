@@ -47,6 +47,16 @@
             border: 1px solid #ccc;
             border-radius: 7px;
             font-size: 15px;
+            font-family: Arial, sans-serif;
+        }
+
+        select {
+            background: white;
+            cursor: pointer;
+        }
+
+        select option {
+            padding: 10px;
         }
 
         textarea {
@@ -54,9 +64,12 @@
             resize: vertical;
         }
 
-        input:focus, textarea:focus, select:focus {
+        input:focus,
+        textarea:focus,
+        select:focus {
             outline: none;
             border-color: #ff9900;
+            box-shadow: 0 0 0 2px #ff990022;
         }
 
         .botones {
@@ -79,6 +92,10 @@
         .guardar {
             background: #ff9900;
             color: #172337;
+        }
+
+        .guardar:hover {
+            background: #e68a00;
         }
 
         .cancelar {
@@ -117,6 +134,16 @@
         .estado input {
             width: auto;
         }
+
+        .estado label {
+            margin: 0;
+        }
+
+        .ayuda-categoria {
+            color: #777;
+            font-size: 13px;
+            margin-top: 6px;
+        }
     </style>
 </head>
 
@@ -150,6 +177,7 @@
             <input type="hidden"
                    th:field="*{id}">
 
+            <!-- NOMBRE -->
             <label for="nombre">Nombre del producto</label>
 
             <input type="text"
@@ -159,6 +187,7 @@
                    placeholder="Ejemplo: Audífonos inalámbricos"
                    required>
 
+            <!-- DESCRIPCIÓN -->
             <label for="descripcion">Descripción</label>
 
             <textarea id="descripcion"
@@ -166,6 +195,7 @@
                       maxlength="1000"
                       placeholder="Describe las características del producto"></textarea>
 
+            <!-- PRECIO -->
             <label for="precio">Precio en dólares ($)</label>
 
             <input type="number"
@@ -176,6 +206,7 @@
                    placeholder="25.00"
                    required>
 
+            <!-- STOCK -->
             <label for="stock">Cantidad disponible</label>
 
             <input type="number"
@@ -186,27 +217,101 @@
                    placeholder="10"
                    required>
 
-            <label for="categoria">Categoría</label>
+            <!-- CATEGORÍAS -->
+            <label for="categoria">Categoría del producto</label>
 
-            <input type="text"
-                   id="categoria"
-                   th:field="*{categoria}"
-                   maxlength="80"
-                   list="categorias"
-                   placeholder="Ejemplo: Tecnología"
-                   required>
+            <select id="categoria"
+                    th:field="*{categoria}"
+                    required>
 
-            <datalist id="categorias">
-                <option value="Tecnología">
-                <option value="Ropa">
-                <option value="Hogar">
-                <option value="Videojuegos">
-                <option value="Accesorios">
-                <option value="Electrodomésticos">
-                <option value="Belleza">
-                <option value="Deportes">
-            </datalist>
+                <option value="" disabled>
+                    Selecciona una categoría
+                </option>
 
+                <optgroup label="Tecnología y entretenimiento">
+                    <option value="Tecnología">Tecnología</option>
+                    <option value="Videojuegos">Videojuegos</option>
+                    <option value="Accesorios">Accesorios</option>
+                    <option value="Electrónica">Electrónica</option>
+                    <option value="Computación">Computación</option>
+                    <option value="Telefonía">Telefonía</option>
+                    <option value="Audio y sonido">Audio y sonido</option>
+                </optgroup>
+
+                <optgroup label="Moda y accesorios">
+                    <option value="Ropa">Ropa</option>
+                    <option value="Calzado">Calzado</option>
+                    <option value="Bolsos y carteras">Bolsos y carteras</option>
+                    <option value="Joyas y bisutería">Joyas y bisutería</option>
+                    <option value="Accesorios de moda">Accesorios de moda</option>
+                </optgroup>
+
+                <optgroup label="Hogar">
+                    <option value="Hogar">Hogar</option>
+                    <option value="Electrodomésticos">Electrodomésticos</option>
+                    <option value="Muebles">Muebles</option>
+                    <option value="Decoración">Decoración</option>
+                    <option value="Cocina">Cocina</option>
+                    <option value="Baño">Baño</option>
+                    <option value="Jardinería">Jardinería</option>
+                    <option value="Limpieza del hogar">Limpieza del hogar</option>
+                    <option value="Desechables">Desechables</option>
+                </optgroup>
+
+                <optgroup label="Alimentos y despensa">
+                    <option value="Despensa">Despensa</option>
+                    <option value="Alimentos y bebidas">Alimentos y bebidas</option>
+                    <option value="Snacks y golosinas">Snacks y golosinas</option>
+                    <option value="Repostería">Repostería</option>
+                    <option value="Panadería">Panadería</option>
+                    <option value="Productos congelados">Productos congelados</option>
+                </optgroup>
+
+                <optgroup label="Belleza y cuidado personal">
+                    <option value="Belleza">Belleza</option>
+                    <option value="Cuidado personal">Cuidado personal</option>
+                    <option value="Perfumería">Perfumería</option>
+                    <option value="Cosméticos">Cosméticos</option>
+                    <option value="Higiene personal">Higiene personal</option>
+                </optgroup>
+
+                <optgroup label="Salud">
+                    <option value="Salud">Salud</option>
+                    <option value="Bienestar">Bienestar</option>
+                    <option value="Cuidado y protección">Cuidado y protección</option>
+                </optgroup>
+
+                <optgroup label="Deportes y entretenimiento">
+                    <option value="Deportes">Deportes</option>
+                    <option value="Fitness">Fitness</option>
+                    <option value="Juguetes">Juguetes</option>
+                    <option value="Juegos de mesa">Juegos de mesa</option>
+                    <option value="Instrumentos musicales">Instrumentos musicales</option>
+                </optgroup>
+
+                <optgroup label="Familia y mascotas">
+                    <option value="Bebés">Bebés</option>
+                    <option value="Niños">Niños</option>
+                    <option value="Mascotas">Mascotas</option>
+                    <option value="Accesorios para mascotas">Accesorios para mascotas</option>
+                </optgroup>
+
+                <optgroup label="Otros productos">
+                    <option value="Papelería y oficina">Papelería y oficina</option>
+                    <option value="Ferretería">Ferretería</option>
+                    <option value="Automotriz">Automotriz</option>
+                    <option value="Construcción">Construcción</option>
+                    <option value="Promociones">Promociones</option>
+                    <option value="Otros">Otros</option>
+                </optgroup>
+
+            </select>
+
+            <p class="ayuda-categoria">
+                Selecciona la categoría que mejor corresponda al producto.
+            </p>
+
+            <!-- IMAGEN -->
             <label for="imagenUrl">
                 Enlace de fotografía de Internet
             </label>
@@ -217,6 +322,7 @@
                    maxlength="500"
                    placeholder="https://ejemplo.com/imagen.jpg">
 
+            <!-- VISTA PREVIA -->
             <div class="vista-previa">
 
                 <p><strong>Vista previa de la fotografía</strong></p>
@@ -239,16 +345,20 @@
 
             </div>
 
+            <!-- ESTADO -->
             <div class="estado">
+
                 <input type="checkbox"
                        id="activo"
                        th:field="*{activo}">
 
-                <label for="activo" style="margin:0;">
+                <label for="activo">
                     Producto activo y visible en la tienda
                 </label>
+
             </div>
 
+            <!-- BOTONES -->
             <div class="botones">
 
                 <button type="submit" class="btn guardar">
@@ -268,6 +378,7 @@
 
 </div>
 
+<!-- VISTA PREVIA DE IMAGEN -->
 <script>
     const campoImagen = document.getElementById("imagenUrl");
     const imagenPreview = document.getElementById("imagenPreview");
@@ -291,6 +402,7 @@
             }
 
             imagenPreview.src = direccion.href;
+
         } catch (error) {
             imagenPreview.style.display = "none";
             sinImagen.style.display = "block";
@@ -307,6 +419,7 @@
     imagenPreview.addEventListener("error", () => {
         imagenPreview.style.display = "none";
         sinImagen.style.display = "block";
+
         sinImagen.textContent =
             "No se pudo cargar la imagen. Comprueba el enlace.";
     });
