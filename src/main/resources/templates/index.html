@@ -33,6 +33,7 @@
         .navegacion {
             position: relative;
             z-index: 2;
+            align-items: center;
         }
 
         main {
@@ -60,38 +61,40 @@
             cursor: pointer;
         }
 
-        /* BOTÓN CERRAR SESIÓN */
+        /* CERRAR SESIÓN: MISMA ESTÉTICA QUE EL MENÚ */
         .form-cerrar-sesion {
             display: inline-flex;
             align-items: center;
             margin: 0;
+            padding: 0;
         }
 
         .btn-cerrar-sesion {
             display: inline-flex;
             align-items: center;
-            justify-content: center;
-            gap: 8px;
-            padding: 10px 17px;
-            background: linear-gradient(135deg, #e53935, #c62828);
+            gap: 6px;
+            padding: 0;
+            background: transparent;
             color: white;
             border: none;
-            border-radius: 8px;
+            border-radius: 0;
+            font-family: inherit;
             font-size: 14px;
-            font-weight: bold;
+            font-weight: normal;
             cursor: pointer;
-            box-shadow: 0 3px 8px #c628282e;
-            transition: all .25s ease;
+            box-shadow: none;
+            transition: color .2s ease;
         }
 
         .btn-cerrar-sesion:hover {
-            background: linear-gradient(135deg, #c62828, #a71919);
-            transform: translateY(-3px);
-            box-shadow: 0 6px 14px #c6282845;
+            color: #f3a847;
+            background: transparent;
+            transform: none;
+            box-shadow: none;
         }
 
         .btn-cerrar-sesion:active {
-            transform: scale(.96);
+            transform: none;
         }
 
         .icono-salida {
@@ -146,74 +149,85 @@
             color: white;
         }
 
-        /* CATEGORÍAS */
+        /* CATEGORÍAS COMPACTAS */
         .categorias {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
-            gap: 20px;
-            margin-top: 30px;
+            grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+            gap: 14px;
+            margin-top: 25px;
         }
 
         .categoria {
-            min-height: 135px;
+            min-height: 112px;
             display: flex;
             flex-direction: column;
             align-items: center;
             justify-content: center;
-            gap: 12px;
-            padding: 20px 12px;
+            gap: 8px;
+            padding: 12px 8px;
             box-sizing: border-box;
             background: white;
             border: 1px solid #eee;
-            border-radius: 16px;
+            border-radius: 13px;
             color: #172337;
             text-decoration: none;
+            font-family: inherit;
             font-weight: bold;
             text-align: center;
-            box-shadow: 0 4px 14px #0000000a;
+            box-shadow: 0 3px 10px #0000000a;
             cursor: pointer;
-            transition: transform .3s ease, box-shadow .3s ease,
-                        border-color .3s ease, background .3s ease;
+            transition: transform .25s ease,
+                        box-shadow .25s ease,
+                        border-color .25s ease,
+                        background .25s ease;
             animation: aparecerCategoria .6s ease both;
         }
 
         .categoria:hover {
-            transform: translateY(-9px) scale(1.025);
-            box-shadow: 0 12px 25px #00000018;
+            transform: translateY(-5px);
+            box-shadow: 0 9px 20px #00000015;
             border-color: #ff9900;
             background: #fffaf1;
         }
 
-        .categoria-icono {
+        /* ICONOS GRANDES */
+        .categoria .categoria-icono {
             display: flex;
             align-items: center;
             justify-content: center;
-            width: 65px;
-            height: 65px;
+            width: 58px;
+            height: 58px;
+            min-width: 58px;
+            margin: 0;
+            padding: 0;
             background: #fff3dc;
-            border-radius: 18px;
-            font-size: 34px;
-            transition: transform .35s ease, background .35s ease;
+            border-radius: 16px;
+            font-size: 37px;
+            line-height: 1;
+            transition: transform .3s ease, background .3s ease;
         }
 
         .categoria:hover .categoria-icono {
-            transform: rotate(-8deg) scale(1.12);
+            transform: scale(1.10);
             background: #ffe4ad;
         }
 
         .categoria span:last-child {
-            font-size: 14px;
+            display: block;
+            margin: 0;
+            font-size: 13px;
+            line-height: 1.3;
         }
 
         .categoria.activa {
             border: 2px solid #ff9900;
             background: #fff5e4;
-            box-shadow: 0 5px 18px #ff990033;
+            box-shadow: 0 5px 15px #ff990033;
         }
 
         .categoria:focus-visible {
             outline: 3px solid #ff9900;
-            outline-offset: 4px;
+            outline-offset: 3px;
         }
 
         .categoria-todas {
@@ -223,7 +237,7 @@
         @keyframes aparecerCategoria {
             from {
                 opacity: 0;
-                transform: translateY(18px);
+                transform: translateY(15px);
             }
             to {
                 opacity: 1;
@@ -263,11 +277,6 @@
 
         /* RESPONSIVE */
         @media (max-width: 700px) {
-            .cabecera-fija {
-                position: sticky;
-                top: 0;
-            }
-
             .encabezado {
                 display: flex;
                 flex-wrap: wrap;
@@ -289,8 +298,8 @@
                 flex-wrap: nowrap;
                 overflow-x: auto;
                 white-space: nowrap;
-                gap: 10px;
-                padding: 10px;
+                gap: 15px;
+                padding: 12px 10px;
                 -webkit-overflow-scrolling: touch;
             }
 
@@ -309,19 +318,23 @@
             }
 
             .categoria {
-                min-height: 120px;
-                padding: 15px 8px;
+                min-height: 105px;
+                padding: 10px 6px;
             }
 
-            .categoria-icono {
+            .categoria .categoria-icono {
                 width: 55px;
                 height: 55px;
-                font-size: 29px;
+                min-width: 55px;
+                font-size: 35px;
+            }
+
+            .categoria span:last-child {
+                font-size: 12px;
             }
 
             .btn-cerrar-sesion {
-                padding: 9px 12px;
-                font-size: 12px;
+                font-size: 13px;
             }
         }
 
@@ -338,14 +351,12 @@
 
 <body>
 
-    <!-- CABECERA QUE PERMANECE VISIBLE -->
     <div class="cabecera-fija">
 
         <div class="barra-superior">
             Envíos disponibles en Guayaquil y todo Ecuador
         </div>
 
-        <!-- ENCABEZADO Y BUSCADOR -->
         <header class="encabezado">
 
             <a th:href="@{/}" class="logo">
@@ -383,7 +394,6 @@
 
         </header>
 
-        <!-- NAVEGACIÓN -->
         <nav class="navegacion">
 
             <a th:href="@{/}">Inicio</a>
@@ -456,7 +466,6 @@
 
     <main>
 
-        <!-- PORTADA -->
         <section class="portada">
             <div class="portada-contenido">
 
@@ -480,7 +489,6 @@
             <div class="portada-icono">🛍️</div>
         </section>
 
-        <!-- CATEGORÍAS -->
         <section class="seccion" id="categorias">
 
             <h2>Explora nuestras categorías</h2>
@@ -621,7 +629,6 @@
             </div>
         </section>
 
-        <!-- PRODUCTOS -->
         <section class="seccion" id="productos">
 
             <h2>Nuestros productos</h2>
@@ -726,7 +733,6 @@
 
     </main>
 
-    <!-- PIE DE PÁGINA -->
     <footer class="pie">
 
         <h2>CRISTINA SHOP</h2>
