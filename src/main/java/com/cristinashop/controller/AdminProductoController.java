@@ -5,6 +5,7 @@ import com.cristinashop.model.Producto;
 import com.cristinashop.repository.ProductoRepository;
 import com.cristinashop.service.ProductoService;
 
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
@@ -25,6 +26,7 @@ public class AdminProductoController {
         this.productoRepository = productoRepository;
     }
 
+    // LISTAR TODOS LOS PRODUCTOS
     @GetMapping
     public String listar(Model model) {
 
@@ -36,6 +38,7 @@ public class AdminProductoController {
         return "admin/productos";
     }
 
+    // NUEVO PRODUCTO
     @GetMapping("/nuevo")
     public String nuevo(Model model) {
 
@@ -44,6 +47,7 @@ public class AdminProductoController {
         return "admin/formulario-producto";
     }
 
+    // EDITAR PRODUCTO
     @GetMapping("/editar/{id}")
     public String editar(
             @PathVariable Long id,
@@ -57,7 +61,7 @@ public class AdminProductoController {
 
             redirectAttributes.addFlashAttribute(
                     "error",
-                    "Producto no encontrado"
+                    "Producto no encontrado."
             );
 
             return "redirect:/admin/productos";
@@ -68,6 +72,7 @@ public class AdminProductoController {
         return "admin/formulario-producto";
     }
 
+    // GUARDAR PRODUCTO
     @PostMapping("/guardar")
     public String guardar(
             @ModelAttribute Producto producto,
@@ -82,7 +87,7 @@ public class AdminProductoController {
                     "^https?://[^\\s]+$")) {
 
                 throw new IllegalArgumentException(
-                        "La fotografía debe tener una URL válida que comience con http:// o https://"
+                        "La fotografía debe tener una URL válida."
                 );
             }
 
@@ -92,7 +97,7 @@ public class AdminProductoController {
                         .findById(producto.getId())
                         .orElseThrow(() ->
                                 new IllegalArgumentException(
-                                        "Producto no encontrado"
+                                        "Producto no encontrado."
                                 )
                         );
 
@@ -113,7 +118,7 @@ public class AdminProductoController {
 
             redirectAttributes.addFlashAttribute(
                     "exito",
-                    "Producto guardado correctamente"
+                    "Producto guardado correctamente."
             );
 
             return "redirect:/admin/productos";
@@ -127,6 +132,7 @@ public class AdminProductoController {
         }
     }
 
+    // ELIMINAR DEFINITIVAMENTE
     @PostMapping("/eliminar/{id}")
     public String eliminar(
             @PathVariable Long id,
@@ -138,7 +144,66 @@ public class AdminProductoController {
 
             redirectAttributes.addFlashAttribute(
                     "exito",
-                    "Producto eliminado correctamente"
+                    "Producto eliminado definitivamente."
+            );
+
+        } catch (IllegalArgumentException e) {
+
+            redirectAttributes.addFlashAttribute(
+                    "error",
+                    e.getMessage()
+            );
+
+        } catch (DataIntegrityViolationException e) {
+
+            redirectAttributes.addFlashAttribute(
+                    "error",
+                    "No se puede eliminar este producto porque está relacionado con otros registros."
+            );
+        }
+
+        return "redirect:/admin/productos";
+    }
+
+    // INHABILITAR PRODUCTO
+    @PostMapping("/inhabilitar/{id}")
+    public String inhabilitar(
+            @PathVariable Long id,
+            RedirectAttributes redirectAttributes) {
+
+        try {
+
+            productoService.inhabilitarProducto(id);
+
+            redirectAttributes.addFlashAttribute(
+                    "exito",
+                    "Producto inhabilitado correctamente."
+            );
+
+        } catch (IllegalArgumentException e) {
+
+            redirectAttributes.addFlashAttribute(
+                    "error",
+                    e.getMessage()
+            );
+        }
+
+        return "redirect:/admin/productos";
+    }
+
+    // HABILITAR PRODUCTO
+    @PostMapping("/habilitar/{id}")
+    public String habilitar(
+            @PathVariable Long id,
+            RedirectAttributes redirectAttributes) {
+
+        try {
+
+            productoService.habilitarProducto(id);
+
+            redirectAttributes.addFlashAttribute(
+                    "exito",
+                    "Producto habilitado correctamente."
             );
 
         } catch (IllegalArgumentException e) {

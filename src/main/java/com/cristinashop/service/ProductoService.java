@@ -5,6 +5,7 @@ import com.cristinashop.model.Producto;
 import com.cristinashop.repository.ProductoRepository;
 
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 
@@ -48,7 +49,7 @@ public class ProductoService {
                 );
     }
 
-    // Consultar un producto por su ID
+    // Consultar producto activo por ID
     public Producto buscarPorId(Long id) {
 
         return productoRepository.findById(id)
@@ -56,7 +57,7 @@ public class ProductoService {
                 .orElse(null);
     }
 
-    // Guardar un producto
+    // Guardar producto
     public Producto guardarProducto(Producto producto) {
 
         validarProducto(producto);
@@ -64,17 +65,61 @@ public class ProductoService {
         return productoRepository.save(producto);
     }
 
-    // Eliminar un producto
+    // ELIMINAR DEFINITIVAMENTE
+    @Transactional
     public void eliminarProducto(Long id) {
 
         Producto producto = productoRepository.findById(id)
                 .orElseThrow(() ->
                         new IllegalArgumentException(
-                                "Producto no encontrado"
+                                "El producto no existe."
                         )
                 );
 
+        productoRepository.delete(producto);
+        productoRepository.flush();
+    }
+
+    // INHABILITAR PRODUCTO
+    @Transactional
+    public void inhabilitarProducto(Long id) {
+
+        Producto producto = productoRepository.findById(id)
+                .orElseThrow(() ->
+                        new IllegalArgumentException(
+                                "El producto no existe."
+                        )
+                );
+
+        if (!producto.isActivo()) {
+            throw new IllegalArgumentException(
+                    "Este producto ya está inhabilitado."
+            );
+        }
+
         producto.setActivo(false);
+
+        productoRepository.save(producto);
+    }
+
+    // HABILITAR PRODUCTO
+    @Transactional
+    public void habilitarProducto(Long id) {
+
+        Producto producto = productoRepository.findById(id)
+                .orElseThrow(() ->
+                        new IllegalArgumentException(
+                                "El producto no existe."
+                        )
+                );
+
+        if (producto.isActivo()) {
+            throw new IllegalArgumentException(
+                    "Este producto ya está habilitado."
+            );
+        }
+
+        producto.setActivo(true);
 
         productoRepository.save(producto);
     }
@@ -86,7 +131,7 @@ public class ProductoService {
                 || producto.getNombre().isBlank()) {
 
             throw new IllegalArgumentException(
-                    "El nombre del producto es obligatorio"
+                    "El nombre del producto es obligatorio."
             );
         }
 
@@ -94,7 +139,7 @@ public class ProductoService {
                 || producto.getPrecio().signum() <= 0) {
 
             throw new IllegalArgumentException(
-                    "El precio debe ser mayor que cero"
+                    "El precio debe ser mayor que cero."
             );
         }
 
@@ -102,7 +147,7 @@ public class ProductoService {
                 || producto.getStock() < 0) {
 
             throw new IllegalArgumentException(
-                    "El stock no puede ser negativo"
+                    "El stock no puede ser negativo."
             );
         }
 
@@ -110,7 +155,7 @@ public class ProductoService {
                 || producto.getCategoria().isBlank()) {
 
             throw new IllegalArgumentException(
-                    "Selecciona una categoría"
+                    "Selecciona una categoría."
             );
         }
 
