@@ -15,9 +15,9 @@
     <style>
         :root {
             --orange: #ff9900;
-            --orange-dark: #ed8500;
-            --dark: #172337;
-            --muted: #8792a3;
+            --orange-dark: #e88900;
+            --dark: #202b3c;
+            --gray: #8792a3;
             --border: #e9edf2;
         }
 
@@ -30,302 +30,144 @@
         body {
             min-height: 100vh;
             font-family: 'Inter', sans-serif;
-            background: #f5f7fb;
+            background: #f6f7f9;
             color: var(--dark);
             display: flex;
             align-items: center;
             justify-content: center;
-            padding: 35px;
+            padding: 25px;
             overflow-x: hidden;
             position: relative;
         }
 
-        /* FONDO ANIMADO */
+        /* FONDO */
 
-        .background-orb {
+        .background {
             position: fixed;
-            border-radius: 50%;
+            inset: 0;
+            overflow: hidden;
             pointer-events: none;
             z-index: 0;
-            animation: orbFloat 9s ease-in-out infinite alternate;
         }
 
-        .orb-one {
+        .circle {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(2px);
+            animation: float 10s ease-in-out infinite alternate;
+        }
+
+        .circle-one {
             width: 350px;
             height: 350px;
-            background: rgba(255, 153, 0, .13);
-            top: -120px;
+            background: rgba(255, 153, 0, .12);
+            top: -170px;
             left: -100px;
         }
 
-        .orb-two {
+        .circle-two {
             width: 280px;
             height: 280px;
-            background: rgba(255, 184, 77, .15);
-            bottom: -100px;
+            background: rgba(255, 190, 100, .14);
+            bottom: -120px;
             right: -70px;
             animation-delay: 2s;
         }
 
-        .orb-three {
-            width: 130px;
-            height: 130px;
-            background: rgba(255, 153, 0, .09);
-            top: 65%;
-            left: 15%;
+        .circle-three {
+            width: 120px;
+            height: 120px;
+            background: rgba(255, 153, 0, .08);
+            top: 60%;
+            left: 12%;
             animation-delay: 4s;
         }
 
-        @keyframes orbFloat {
-            from { transform: translate(0, 0) scale(1); }
-            to { transform: translate(35px, -30px) scale(1.12); }
+        @keyframes float {
+            from {
+                transform: translate(0, 0);
+            }
+            to {
+                transform: translate(25px, -30px);
+            }
         }
 
-        /* CONTENEDOR PRINCIPAL */
+        /* CONTENEDOR */
 
-        .page-container {
+        .login-wrapper {
             width: 100%;
-            max-width: 1080px;
-            min-height: 650px;
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            background: white;
-            border-radius: 28px;
-            overflow: hidden;
+            max-width: 440px;
             position: relative;
             z-index: 1;
-            box-shadow: 0 30px 90px rgba(23, 35, 55, .12);
-            animation: pageEnter .8s cubic-bezier(.2,.8,.2,1) both;
+            animation: appear .7s ease both;
         }
 
-        @keyframes pageEnter {
+        @keyframes appear {
             from {
                 opacity: 0;
-                transform: translateY(35px) scale(.97);
+                transform: translateY(25px);
             }
             to {
                 opacity: 1;
-                transform: translateY(0) scale(1);
+                transform: translateY(0);
             }
         }
 
-        /* PANEL IZQUIERDO */
-
-        .visual-panel {
-            background: linear-gradient(145deg, #ffb52e, #ff9200 55%, #ee7900);
-            color: white;
-            padding: 48px;
-            display: flex;
-            flex-direction: column;
-            justify-content: space-between;
-            position: relative;
-            overflow: hidden;
-        }
-
-        .visual-panel::before,
-        .visual-panel::after {
-            content: "";
-            position: absolute;
-            border: 1px solid rgba(255,255,255,.19);
-            border-radius: 50%;
-            pointer-events: none;
-        }
-
-        .visual-panel::before {
-            width: 450px;
-            height: 450px;
-            top: 100px;
-            left: -220px;
-        }
-
-        .visual-panel::after {
-            width: 350px;
-            height: 350px;
-            bottom: -160px;
-            right: -120px;
-        }
+        /* MARCA */
 
         .brand {
-            display: inline-flex;
+            display: flex;
+            justify-content: center;
             align-items: center;
             gap: 12px;
-            color: white;
+            margin-bottom: 28px;
             text-decoration: none;
-            position: relative;
-            z-index: 2;
         }
 
         .brand-icon {
-            width: 46px;
-            height: 46px;
-            border-radius: 14px;
-            background: white;
-            color: var(--orange-dark);
+            width: 48px;
+            height: 48px;
+            background: linear-gradient(135deg, #ffb52e, #ff8d00);
+            color: white;
+            border-radius: 15px;
             display: flex;
             justify-content: center;
             align-items: center;
-            font-size: 25px;
+            font-size: 26px;
             font-weight: 900;
-            box-shadow: 0 8px 20px rgba(110, 58, 0, .15);
+            box-shadow: 0 8px 20px rgba(255, 153, 0, .25);
+            animation: logoPulse 3s infinite;
+        }
+
+        @keyframes logoPulse {
+            0%, 100% {
+                box-shadow: 0 8px 20px rgba(255, 153, 0, .20);
+            }
+            50% {
+                box-shadow: 0 8px 28px rgba(255, 153, 0, .42);
+            }
         }
 
         .brand-name {
-            font-size: 20px;
+            font-size: 23px;
             font-weight: 900;
-            letter-spacing: -.7px;
+            color: var(--dark);
+            letter-spacing: -1px;
         }
 
         .brand-name span {
-            color: #fff0cf;
-        }
-
-        .visual-content {
-            position: relative;
-            z-index: 2;
-            margin-top: 25px;
-        }
-
-        .visual-tag {
-            display: inline-block;
-            background: rgba(255,255,255,.2);
-            border: 1px solid rgba(255,255,255,.25);
-            padding: 9px 15px;
-            border-radius: 30px;
-            font-size: 11px;
-            font-weight: 800;
-            letter-spacing: 1px;
-            margin-bottom: 22px;
-        }
-
-        .visual-content h2 {
-            font-size: clamp(30px, 3.5vw, 43px);
-            line-height: 1.17;
-            font-weight: 900;
-            letter-spacing: -1.8px;
-            max-width: 400px;
-        }
-
-        .visual-content h2 span {
-            color: #fff0c9;
-        }
-
-        .visual-content p {
-            margin-top: 17px;
-            max-width: 360px;
-            color: rgba(255,255,255,.88);
-            font-size: 14px;
-            line-height: 1.9;
-        }
-
-        /* ILUSTRACIÓN */
-
-        .shopping-scene {
-            height: 190px;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            position: relative;
-            margin: 20px 0;
-        }
-
-        .shopping-bag {
-            width: 115px;
-            height: 120px;
-            border-radius: 15px 15px 23px 23px;
-            background: white;
             color: var(--orange-dark);
-            font-size: 55px;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            position: relative;
-            box-shadow: 0 20px 35px rgba(112, 55, 0, .18);
-            animation: bagFloat 3s ease-in-out infinite;
-            z-index: 2;
         }
 
-        .shopping-bag::before {
-            content: "";
-            position: absolute;
-            width: 42px;
-            height: 28px;
-            border: 5px solid white;
-            border-bottom: none;
-            border-radius: 25px 25px 0 0;
-            top: -25px;
-        }
+        /* TARJETA */
 
-        .floating-card {
-            position: absolute;
-            background: white;
-            color: var(--dark);
-            padding: 13px 16px;
-            border-radius: 14px;
-            font-size: 12px;
-            font-weight: 800;
-            box-shadow: 0 12px 30px rgba(112, 55, 0, .16);
-            animation: cardFloat 4s ease-in-out infinite;
-        }
-
-        .card-left {
-            left: 4%;
-            top: 20px;
-            transform: rotate(-7deg);
-        }
-
-        .card-right {
-            right: 2%;
-            bottom: 18px;
-            animation-delay: 1s;
-            transform: rotate(6deg);
-        }
-
-        .floating-card span {
-            display: block;
-            font-size: 19px;
-            margin-bottom: 4px;
-        }
-
-        @keyframes bagFloat {
-            0%, 100% { transform: translateY(0) rotate(-2deg); }
-            50% { transform: translateY(-13px) rotate(2deg); }
-        }
-
-        @keyframes cardFloat {
-            0%, 100% { translate: 0 0; }
-            50% { translate: 0 -10px; }
-        }
-
-        .visual-footer {
-            position: relative;
-            z-index: 2;
-            font-size: 11px;
-            color: rgba(255,255,255,.8);
-        }
-
-        /* PANEL DERECHO */
-
-        .form-panel {
-            padding: 55px clamp(30px, 5vw, 65px);
-            display: flex;
-            flex-direction: column;
-            justify-content: center;
-            animation: formEnter .9s .15s both;
-        }
-
-        @keyframes formEnter {
-            from {
-                opacity: 0;
-                transform: translateX(25px);
-            }
-            to {
-                opacity: 1;
-                transform: translateX(0);
-            }
-        }
-
-        .mobile-brand {
-            display: none;
+        .login-card {
+            background: rgba(255,255,255,.96);
+            border: 1px solid rgba(255,255,255,.9);
+            border-radius: 24px;
+            padding: 42px;
+            box-shadow: 0 25px 70px rgba(28, 43, 65, .09);
+            backdrop-filter: blur(12px);
         }
 
         .welcome-icon {
@@ -336,44 +178,33 @@
             display: flex;
             align-items: center;
             justify-content: center;
-            font-size: 28px;
-            margin-bottom: 25px;
-            animation: iconPulse 3s ease-in-out infinite;
-        }
-
-        @keyframes iconPulse {
-            0%, 100% { box-shadow: 0 0 0 0 rgba(255,153,0,.12); }
-            50% { box-shadow: 0 0 0 10px rgba(255,153,0,0); }
+            font-size: 27px;
+            margin-bottom: 23px;
         }
 
         .heading h1 {
-            font-size: 31px;
+            font-size: 29px;
             font-weight: 900;
-            letter-spacing: -1.2px;
+            letter-spacing: -1px;
             margin-bottom: 10px;
         }
 
         .heading p {
+            color: var(--gray);
             font-size: 13px;
             line-height: 1.8;
-            color: var(--muted);
-            margin-bottom: 30px;
+            margin-bottom: 29px;
         }
 
         /* MENSAJES */
 
         .mensaje {
             padding: 13px 15px;
-            border-radius: 12px;
+            border-radius: 11px;
             font-size: 12px;
             line-height: 1.6;
             margin-bottom: 20px;
-            animation: messageEnter .4s ease both;
-        }
-
-        @keyframes messageEnter {
-            from { opacity: 0; transform: translateY(-8px); }
-            to { opacity: 1; transform: translateY(0); }
+            animation: appear .35s ease;
         }
 
         .error {
@@ -388,18 +219,18 @@
             border: 1px solid #c7efd7;
         }
 
-        /* FORMULARIO */
+        /* INPUTS */
 
         .form-group {
-            margin-bottom: 22px;
+            margin-bottom: 21px;
         }
 
         .form-group label {
             display: block;
             font-size: 12px;
             font-weight: 800;
-            color: #27364b;
-            margin-bottom: 10px;
+            margin-bottom: 9px;
+            color: #303d50;
         }
 
         .input-container {
@@ -408,53 +239,45 @@
 
         .input-container input {
             width: 100%;
-            height: 55px;
-            padding: 0 48px 0 16px;
+            height: 53px;
+            padding: 0 48px 0 15px;
             border: 1.5px solid var(--border);
-            border-radius: 12px;
+            border-radius: 11px;
             background: #f9fafc;
             outline: none;
             font-family: inherit;
             font-size: 13px;
             color: var(--dark);
-            transition: border-color .25s, background .25s,
-                        box-shadow .25s, transform .25s;
+            transition: .25s ease;
         }
 
         .input-container input:hover {
-            border-color: #ffc66f;
+            border-color: #ffc36b;
         }
 
         .input-container input:focus {
             background: white;
             border-color: var(--orange);
-            box-shadow: 0 0 0 4px rgba(255,153,0,.12);
-            transform: translateY(-2px);
+            box-shadow: 0 0 0 4px rgba(255,153,0,.11);
         }
 
         .input-container input::placeholder {
-            color: #b0b8c4;
+            color: #abb4c0;
         }
 
         .input-icon {
             position: absolute;
-            right: 16px;
+            right: 15px;
             top: 50%;
             transform: translateY(-50%);
             font-size: 17px;
             color: #98a2b3;
             pointer-events: none;
-            transition: .2s;
-        }
-
-        .input-container:focus-within .input-icon {
-            color: var(--orange-dark);
-            scale: 1.12;
         }
 
         .toggle-password {
             position: absolute;
-            right: 11px;
+            right: 10px;
             top: 50%;
             transform: translateY(-50%);
             border: none;
@@ -464,63 +287,60 @@
             padding: 7px;
             border-radius: 8px;
             z-index: 2;
-            transition: .2s;
         }
 
         .toggle-password:hover {
-            background: #fff0d8;
-            transform: translateY(-50%) scale(1.1);
+            background: #fff1dc;
         }
 
         /* BOTÓN */
 
         .btn-login {
             width: 100%;
-            height: 55px;
+            height: 53px;
             border: none;
-            border-radius: 12px;
-            background: linear-gradient(110deg, #ffad20, #ff8d00);
-            color: #172337;
+            border-radius: 11px;
+            background: linear-gradient(110deg, #ffad20, #ff9000);
+            color: #202b3c;
             font-family: inherit;
             font-size: 14px;
             font-weight: 900;
             cursor: pointer;
-            margin-top: 4px;
+            margin-top: 5px;
+            transition: transform .25s, box-shadow .25s;
             position: relative;
             overflow: hidden;
-            transition: transform .25s, box-shadow .25s;
         }
 
-        .btn-login::before {
+        .btn-login:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 24px rgba(255,153,0,.27);
+        }
+
+        .btn-login:active {
+            transform: scale(.98);
+        }
+
+        .btn-login::after {
             content: "";
             position: absolute;
             top: 0;
             left: -100%;
             width: 60%;
             height: 100%;
-            background: linear-gradient(90deg, transparent,
-                        rgba(255,255,255,.4), transparent);
-            transform: skewX(-20deg);
+            background: rgba(255,255,255,.25);
+            transform: skewX(-25deg);
             transition: left .6s;
         }
 
-        .btn-login:hover::before {
+        .btn-login:hover::after {
             left: 150%;
         }
 
-        .btn-login:hover {
-            transform: translateY(-3px);
-            box-shadow: 0 12px 25px rgba(255,153,0,.28);
-        }
-
-        .btn-login:active {
-            transform: translateY(-1px) scale(.99);
-        }
-
-        /* REGISTRO Y VOLVER */
+        /* REGISTRO */
 
         .register-section {
-            margin-top: 28px;
+            margin-top: 27px;
             padding-top: 24px;
             border-top: 1px solid #edf0f4;
             text-align: center;
@@ -528,27 +348,25 @@
 
         .register-section p {
             font-size: 12px;
-            color: var(--muted);
+            color: var(--gray);
             margin-bottom: 11px;
         }
 
         .register-section a {
-            color: #e98b00;
+            color: var(--orange-dark);
             font-size: 13px;
             font-weight: 900;
             text-decoration: none;
-            transition: .2s;
         }
 
         .register-section a:hover {
-            color: #bd6d00;
             text-decoration: underline;
         }
 
         .back-link {
-            display: inline-block;
+            display: block;
             text-align: center;
-            margin-top: 25px;
+            margin-top: 23px;
             font-size: 12px;
             color: #8993a2;
             text-decoration: none;
@@ -557,88 +375,40 @@
 
         .back-link:hover {
             color: var(--orange-dark);
-            transform: translateX(-3px);
         }
 
         .footer {
             text-align: center;
-            margin-top: 25px;
+            margin-top: 22px;
             font-size: 10px;
             color: #aab2bf;
         }
 
-        /* RESPONSIVE */
-
-        @media (max-width: 850px) {
-            body {
-                padding: 22px;
-            }
-
-            .page-container {
-                max-width: 510px;
-                min-height: auto;
-                grid-template-columns: 1fr;
-            }
-
-            .visual-panel {
-                display: none;
-            }
-
-            .form-panel {
-                padding: 45px 42px;
-            }
-
-            .mobile-brand {
-                display: flex;
-                justify-content: center;
-                align-items: center;
-                gap: 10px;
-                margin-bottom: 35px;
-                text-decoration: none;
-            }
-
-            .mobile-brand .brand-icon {
-                background: var(--orange);
-                color: var(--dark);
-            }
-
-            .mobile-brand .brand-name {
-                color: var(--dark);
-            }
-
-            .mobile-brand .brand-name span {
-                color: var(--orange-dark);
-            }
-        }
+        /* CELULARES */
 
         @media (max-width: 480px) {
             body {
-                padding: 14px;
+                padding: 16px;
             }
 
-            .page-container {
-                border-radius: 21px;
-            }
-
-            .form-panel {
-                padding: 32px 24px;
+            .login-card {
+                padding: 30px 23px;
+                border-radius: 19px;
             }
 
             .heading h1 {
-                font-size: 27px;
+                font-size: 25px;
             }
 
-            .mobile-brand {
-                margin-bottom: 30px;
+            .brand {
+                margin-bottom: 23px;
             }
         }
 
         @media (prefers-reduced-motion: reduce) {
             *, *::before, *::after {
-                animation-duration: .01ms !important;
-                animation-iteration-count: 1 !important;
-                scroll-behavior: auto !important;
-                transition-duration: .01ms !important;
+                animation: none !important;
+                transition: none !important;
             }
         }
     </style>
@@ -646,77 +416,30 @@
 
 <body>
 
-<div class="background-orb orb-one"></div>
-<div class="background-orb orb-two"></div>
-<div class="background-orb orb-three"></div>
+<div class="background">
+    <div class="circle circle-one"></div>
+    <div class="circle circle-two"></div>
+    <div class="circle circle-three"></div>
+</div>
 
-<main class="page-container">
+<div class="login-wrapper">
 
-    <!-- PANEL VISUAL -->
-    <section class="visual-panel">
-
-        <a th:href="@{/}" class="brand">
-            <div class="brand-icon">C</div>
-            <div class="brand-name">
-                CRISTINA <span>SHOP</span>
-            </div>
-        </a>
-
-        <div class="visual-content">
-
-            <span class="visual-tag">✨ TU EXPERIENCIA DE COMPRA</span>
-
-            <h2>
-                Todo lo que buscas,
-                <span>en un solo lugar.</span>
-            </h2>
-
-            <p>
-                Descubre productos increíbles, encuentra tus favoritos
-                y disfruta de una experiencia de compra sencilla y cómoda.
-            </p>
-
-            <div class="shopping-scene">
-
-                <div class="floating-card card-left">
-                    <span>❤️</span>
-                    Tus favoritos
-                </div>
-
-                <div class="shopping-bag">🛍️</div>
-
-                <div class="floating-card card-right">
-                    <span>✨</span>
-                    Compra fácil
-                </div>
-
-            </div>
-
+    <a th:href="@{/}" class="brand">
+        <div class="brand-icon">C</div>
+        <div class="brand-name">
+            CRISTINA <span>SHOP</span>
         </div>
+    </a>
 
-        <div class="visual-footer">
-            © 2026 Cristina Shop · Tu tienda online
-        </div>
+    <main class="login-card">
 
-    </section>
-
-    <!-- PANEL LOGIN -->
-    <section class="form-panel">
-
-        <a th:href="@{/}" class="mobile-brand">
-            <div class="brand-icon">C</div>
-            <div class="brand-name">
-                CRISTINA <span>SHOP</span>
-            </div>
-        </a>
-
-        <div class="welcome-icon">👋</div>
+        <div class="welcome-icon">🛍️</div>
 
         <div class="heading">
             <h1>¡Bienvenido!</h1>
             <p>
-                Ingresa tus datos para acceder a tu cuenta
-                y continuar disfrutando de Cristina Shop.
+                Inicia sesión para acceder a tu cuenta
+                y disfrutar de Cristina Shop.
             </p>
         </div>
 
@@ -732,18 +455,15 @@
 
         <form th:action="@{/login}" method="post">
 
-            <!-- CSRF DE SPRING SECURITY -->
             <input type="hidden"
                    th:if="${_csrf != null}"
                    th:name="${_csrf.parameterName}"
                    th:value="${_csrf.token}">
 
             <div class="form-group">
-
                 <label for="username">Correo electrónico</label>
 
                 <div class="input-container">
-
                     <input type="email"
                            id="username"
                            name="username"
@@ -752,17 +472,13 @@
                            required>
 
                     <span class="input-icon">✉️</span>
-
                 </div>
-
             </div>
 
             <div class="form-group">
-
                 <label for="password">Contraseña</label>
 
                 <div class="input-container">
-
                     <input type="password"
                            id="password"
                            name="password"
@@ -776,56 +492,48 @@
                             aria-label="Mostrar contraseña">
                         👁️
                     </button>
-
                 </div>
-
             </div>
 
             <button type="submit" class="btn-login">
-                Iniciar sesión <span>→</span>
+                Iniciar sesión →
             </button>
 
         </form>
 
         <div class="register-section">
-
             <p>¿Todavía no tienes una cuenta?</p>
-
             <a th:href="@{/registro}">
                 Crear una cuenta nueva →
             </a>
-
         </div>
 
-        <a th:href="@{/}" class="back-link">
-            ← Volver a la tienda
-        </a>
+    </main>
 
-        <div class="footer">
-            © 2026 Cristina Shop. Todos los derechos reservados.
-        </div>
+    <a th:href="@{/}" class="back-link">
+        ← Volver a la tienda
+    </a>
 
-    </section>
+    <div class="footer">
+        © 2026 Cristina Shop. Todos los derechos reservados.
+    </div>
 
-</main>
+</div>
 
 <script>
     const passwordInput = document.getElementById("password");
     const togglePassword = document.getElementById("togglePassword");
 
     togglePassword.addEventListener("click", function () {
-
         const mostrar = passwordInput.type === "password";
 
         passwordInput.type = mostrar ? "text" : "password";
-
         togglePassword.textContent = mostrar ? "🙈" : "👁️";
 
         togglePassword.setAttribute(
             "aria-label",
             mostrar ? "Ocultar contraseña" : "Mostrar contraseña"
         );
-
     });
 </script>
 
