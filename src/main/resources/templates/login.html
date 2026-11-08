@@ -5,15 +5,22 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
     <title>Iniciar sesión | Cristina Shop</title>
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap"
           rel="stylesheet">
 
     <style>
+        :root {
+            --orange: #ff9900;
+            --orange-dark: #ed8500;
+            --dark: #172337;
+            --muted: #8792a3;
+            --border: #e9edf2;
+        }
+
         * {
             margin: 0;
             padding: 0;
@@ -22,96 +29,351 @@
 
         body {
             min-height: 100vh;
-            background: #f5f6f8;
             font-family: 'Inter', sans-serif;
+            background: #f5f7fb;
+            color: var(--dark);
             display: flex;
             align-items: center;
             justify-content: center;
-            padding: 25px;
-            color: #202938;
+            padding: 35px;
+            overflow-x: hidden;
+            position: relative;
         }
 
-        .login-container {
+        /* FONDO ANIMADO */
+
+        .background-orb {
+            position: fixed;
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 0;
+            animation: orbFloat 9s ease-in-out infinite alternate;
+        }
+
+        .orb-one {
+            width: 350px;
+            height: 350px;
+            background: rgba(255, 153, 0, .13);
+            top: -120px;
+            left: -100px;
+        }
+
+        .orb-two {
+            width: 280px;
+            height: 280px;
+            background: rgba(255, 184, 77, .15);
+            bottom: -100px;
+            right: -70px;
+            animation-delay: 2s;
+        }
+
+        .orb-three {
+            width: 130px;
+            height: 130px;
+            background: rgba(255, 153, 0, .09);
+            top: 65%;
+            left: 15%;
+            animation-delay: 4s;
+        }
+
+        @keyframes orbFloat {
+            from { transform: translate(0, 0) scale(1); }
+            to { transform: translate(35px, -30px) scale(1.12); }
+        }
+
+        /* CONTENEDOR PRINCIPAL */
+
+        .page-container {
             width: 100%;
-            max-width: 440px;
+            max-width: 1080px;
+            min-height: 650px;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            background: white;
+            border-radius: 28px;
+            overflow: hidden;
+            position: relative;
+            z-index: 1;
+            box-shadow: 0 30px 90px rgba(23, 35, 55, .12);
+            animation: pageEnter .8s cubic-bezier(.2,.8,.2,1) both;
+        }
+
+        @keyframes pageEnter {
+            from {
+                opacity: 0;
+                transform: translateY(35px) scale(.97);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        /* PANEL IZQUIERDO */
+
+        .visual-panel {
+            background: linear-gradient(145deg, #ffb52e, #ff9200 55%, #ee7900);
+            color: white;
+            padding: 48px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .visual-panel::before,
+        .visual-panel::after {
+            content: "";
+            position: absolute;
+            border: 1px solid rgba(255,255,255,.19);
+            border-radius: 50%;
+            pointer-events: none;
+        }
+
+        .visual-panel::before {
+            width: 450px;
+            height: 450px;
+            top: 100px;
+            left: -220px;
+        }
+
+        .visual-panel::after {
+            width: 350px;
+            height: 350px;
+            bottom: -160px;
+            right: -120px;
         }
 
         .brand {
-            display: flex;
-            justify-content: center;
+            display: inline-flex;
             align-items: center;
-            gap: 11px;
-            margin-bottom: 30px;
+            gap: 12px;
+            color: white;
             text-decoration: none;
+            position: relative;
+            z-index: 2;
         }
 
         .brand-icon {
-            width: 48px;
-            height: 48px;
-            background: #ff9900;
+            width: 46px;
+            height: 46px;
             border-radius: 14px;
+            background: white;
+            color: var(--orange-dark);
             display: flex;
             justify-content: center;
             align-items: center;
-            color: #172337;
-            font-size: 27px;
-            font-weight: 800;
-            box-shadow: 0 5px 15px rgba(255, 153, 0, .20);
+            font-size: 25px;
+            font-weight: 900;
+            box-shadow: 0 8px 20px rgba(110, 58, 0, .15);
         }
 
         .brand-name {
-            font-size: 23px;
-            font-weight: 800;
-            color: #172337;
-            letter-spacing: -1px;
+            font-size: 20px;
+            font-weight: 900;
+            letter-spacing: -.7px;
         }
 
         .brand-name span {
-            color: #ff9900;
+            color: #fff0cf;
         }
 
-        .login-card {
+        .visual-content {
+            position: relative;
+            z-index: 2;
+            margin-top: 25px;
+        }
+
+        .visual-tag {
+            display: inline-block;
+            background: rgba(255,255,255,.2);
+            border: 1px solid rgba(255,255,255,.25);
+            padding: 9px 15px;
+            border-radius: 30px;
+            font-size: 11px;
+            font-weight: 800;
+            letter-spacing: 1px;
+            margin-bottom: 22px;
+        }
+
+        .visual-content h2 {
+            font-size: clamp(30px, 3.5vw, 43px);
+            line-height: 1.17;
+            font-weight: 900;
+            letter-spacing: -1.8px;
+            max-width: 400px;
+        }
+
+        .visual-content h2 span {
+            color: #fff0c9;
+        }
+
+        .visual-content p {
+            margin-top: 17px;
+            max-width: 360px;
+            color: rgba(255,255,255,.88);
+            font-size: 14px;
+            line-height: 1.9;
+        }
+
+        /* ILUSTRACIÓN */
+
+        .shopping-scene {
+            height: 190px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+            margin: 20px 0;
+        }
+
+        .shopping-bag {
+            width: 115px;
+            height: 120px;
+            border-radius: 15px 15px 23px 23px;
             background: white;
-            padding: 42px;
-            border-radius: 20px;
-            border: 1px solid #eceef2;
-            box-shadow: 0 12px 40px rgba(20, 35, 55, .07);
+            color: var(--orange-dark);
+            font-size: 55px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+            box-shadow: 0 20px 35px rgba(112, 55, 0, .18);
+            animation: bagFloat 3s ease-in-out infinite;
+            z-index: 2;
+        }
+
+        .shopping-bag::before {
+            content: "";
+            position: absolute;
+            width: 42px;
+            height: 28px;
+            border: 5px solid white;
+            border-bottom: none;
+            border-radius: 25px 25px 0 0;
+            top: -25px;
+        }
+
+        .floating-card {
+            position: absolute;
+            background: white;
+            color: var(--dark);
+            padding: 13px 16px;
+            border-radius: 14px;
+            font-size: 12px;
+            font-weight: 800;
+            box-shadow: 0 12px 30px rgba(112, 55, 0, .16);
+            animation: cardFloat 4s ease-in-out infinite;
+        }
+
+        .card-left {
+            left: 4%;
+            top: 20px;
+            transform: rotate(-7deg);
+        }
+
+        .card-right {
+            right: 2%;
+            bottom: 18px;
+            animation-delay: 1s;
+            transform: rotate(6deg);
+        }
+
+        .floating-card span {
+            display: block;
+            font-size: 19px;
+            margin-bottom: 4px;
+        }
+
+        @keyframes bagFloat {
+            0%, 100% { transform: translateY(0) rotate(-2deg); }
+            50% { transform: translateY(-13px) rotate(2deg); }
+        }
+
+        @keyframes cardFloat {
+            0%, 100% { translate: 0 0; }
+            50% { translate: 0 -10px; }
+        }
+
+        .visual-footer {
+            position: relative;
+            z-index: 2;
+            font-size: 11px;
+            color: rgba(255,255,255,.8);
+        }
+
+        /* PANEL DERECHO */
+
+        .form-panel {
+            padding: 55px clamp(30px, 5vw, 65px);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            animation: formEnter .9s .15s both;
+        }
+
+        @keyframes formEnter {
+            from {
+                opacity: 0;
+                transform: translateX(25px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        .mobile-brand {
+            display: none;
         }
 
         .welcome-icon {
             width: 58px;
             height: 58px;
-            background: #fff4e5;
-            color: #f29400;
-            border-radius: 17px;
+            border-radius: 18px;
+            background: #fff3df;
             display: flex;
             align-items: center;
             justify-content: center;
-            font-size: 27px;
-            margin-bottom: 24px;
+            font-size: 28px;
+            margin-bottom: 25px;
+            animation: iconPulse 3s ease-in-out infinite;
+        }
+
+        @keyframes iconPulse {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(255,153,0,.12); }
+            50% { box-shadow: 0 0 0 10px rgba(255,153,0,0); }
         }
 
         .heading h1 {
-            font-size: 27px;
-            font-weight: 800;
-            color: #172337;
-            margin-bottom: 9px;
-            letter-spacing: -.8px;
+            font-size: 31px;
+            font-weight: 900;
+            letter-spacing: -1.2px;
+            margin-bottom: 10px;
         }
 
         .heading p {
-            font-size: 14px;
-            color: #8993a2;
-            line-height: 1.7;
-            margin-bottom: 28px;
+            font-size: 13px;
+            line-height: 1.8;
+            color: var(--muted);
+            margin-bottom: 30px;
         }
+
+        /* MENSAJES */
 
         .mensaje {
             padding: 13px 15px;
-            border-radius: 10px;
-            font-size: 13px;
+            border-radius: 12px;
+            font-size: 12px;
             line-height: 1.6;
             margin-bottom: 20px;
+            animation: messageEnter .4s ease both;
+        }
+
+        @keyframes messageEnter {
+            from { opacity: 0; transform: translateY(-8px); }
+            to { opacity: 1; transform: translateY(0); }
         }
 
         .error {
@@ -126,16 +388,18 @@
             border: 1px solid #c7efd7;
         }
 
+        /* FORMULARIO */
+
         .form-group {
-            margin-bottom: 21px;
+            margin-bottom: 22px;
         }
 
         .form-group label {
             display: block;
-            font-size: 13px;
-            font-weight: 700;
+            font-size: 12px;
+            font-weight: 800;
             color: #27364b;
-            margin-bottom: 9px;
+            margin-bottom: 10px;
         }
 
         .input-container {
@@ -144,128 +408,237 @@
 
         .input-container input {
             width: 100%;
-            height: 52px;
-            padding: 0 46px 0 15px;
-            border: 1px solid #e3e7ed;
-            border-radius: 10px;
-            background: #fafbfc;
+            height: 55px;
+            padding: 0 48px 0 16px;
+            border: 1.5px solid var(--border);
+            border-radius: 12px;
+            background: #f9fafc;
             outline: none;
             font-family: inherit;
             font-size: 13px;
-            color: #172337;
-            transition: .2s;
+            color: var(--dark);
+            transition: border-color .25s, background .25s,
+                        box-shadow .25s, transform .25s;
+        }
+
+        .input-container input:hover {
+            border-color: #ffc66f;
         }
 
         .input-container input:focus {
-            border-color: #ff9900;
             background: white;
-            box-shadow: 0 0 0 3px rgba(255, 153, 0, .10);
+            border-color: var(--orange);
+            box-shadow: 0 0 0 4px rgba(255,153,0,.12);
+            transform: translateY(-2px);
         }
 
         .input-container input::placeholder {
-            color: #aab2bf;
+            color: #b0b8c4;
         }
 
         .input-icon {
             position: absolute;
-            right: 15px;
+            right: 16px;
             top: 50%;
             transform: translateY(-50%);
             font-size: 17px;
-            color: #929dad;
+            color: #98a2b3;
             pointer-events: none;
+            transition: .2s;
+        }
+
+        .input-container:focus-within .input-icon {
+            color: var(--orange-dark);
+            scale: 1.12;
         }
 
         .toggle-password {
             position: absolute;
-            right: 12px;
+            right: 11px;
             top: 50%;
             transform: translateY(-50%);
             border: none;
             background: transparent;
             cursor: pointer;
             font-size: 17px;
-            padding: 5px;
+            padding: 7px;
+            border-radius: 8px;
             z-index: 2;
+            transition: .2s;
         }
+
+        .toggle-password:hover {
+            background: #fff0d8;
+            transform: translateY(-50%) scale(1.1);
+        }
+
+        /* BOTÓN */
 
         .btn-login {
             width: 100%;
-            height: 53px;
+            height: 55px;
             border: none;
-            border-radius: 10px;
-            background: #ff9900;
+            border-radius: 12px;
+            background: linear-gradient(110deg, #ffad20, #ff8d00);
             color: #172337;
             font-family: inherit;
             font-size: 14px;
-            font-weight: 800;
+            font-weight: 900;
             cursor: pointer;
-            margin-top: 5px;
-            transition: .25s;
+            margin-top: 4px;
+            position: relative;
+            overflow: hidden;
+            transition: transform .25s, box-shadow .25s;
+        }
+
+        .btn-login::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 60%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent,
+                        rgba(255,255,255,.4), transparent);
+            transform: skewX(-20deg);
+            transition: left .6s;
+        }
+
+        .btn-login:hover::before {
+            left: 150%;
         }
 
         .btn-login:hover {
-            background: #ed8d00;
-            transform: translateY(-2px);
-            box-shadow: 0 7px 18px rgba(255, 153, 0, .20);
+            transform: translateY(-3px);
+            box-shadow: 0 12px 25px rgba(255,153,0,.28);
         }
 
+        .btn-login:active {
+            transform: translateY(-1px) scale(.99);
+        }
+
+        /* REGISTRO Y VOLVER */
+
         .register-section {
-            margin-top: 27px;
+            margin-top: 28px;
             padding-top: 24px;
             border-top: 1px solid #edf0f4;
             text-align: center;
         }
 
         .register-section p {
-            font-size: 13px;
-            color: #8993a2;
-            margin-bottom: 12px;
+            font-size: 12px;
+            color: var(--muted);
+            margin-bottom: 11px;
         }
 
         .register-section a {
             color: #e98b00;
             font-size: 13px;
-            font-weight: 800;
+            font-weight: 900;
             text-decoration: none;
+            transition: .2s;
         }
 
         .register-section a:hover {
+            color: #bd6d00;
             text-decoration: underline;
         }
 
         .back-link {
-            display: block;
+            display: inline-block;
             text-align: center;
             margin-top: 25px;
-            font-size: 13px;
-            color: #788496;
+            font-size: 12px;
+            color: #8993a2;
             text-decoration: none;
             transition: .2s;
         }
 
         .back-link:hover {
-            color: #ff9900;
+            color: var(--orange-dark);
+            transform: translateX(-3px);
         }
 
         .footer {
             text-align: center;
             margin-top: 25px;
-            font-size: 11px;
-            color: #a2aab6;
+            font-size: 10px;
+            color: #aab2bf;
+        }
+
+        /* RESPONSIVE */
+
+        @media (max-width: 850px) {
+            body {
+                padding: 22px;
+            }
+
+            .page-container {
+                max-width: 510px;
+                min-height: auto;
+                grid-template-columns: 1fr;
+            }
+
+            .visual-panel {
+                display: none;
+            }
+
+            .form-panel {
+                padding: 45px 42px;
+            }
+
+            .mobile-brand {
+                display: flex;
+                justify-content: center;
+                align-items: center;
+                gap: 10px;
+                margin-bottom: 35px;
+                text-decoration: none;
+            }
+
+            .mobile-brand .brand-icon {
+                background: var(--orange);
+                color: var(--dark);
+            }
+
+            .mobile-brand .brand-name {
+                color: var(--dark);
+            }
+
+            .mobile-brand .brand-name span {
+                color: var(--orange-dark);
+            }
         }
 
         @media (max-width: 480px) {
             body {
-                padding: 16px;
+                padding: 14px;
             }
 
-            .login-card {
-                padding: 30px 23px;
+            .page-container {
+                border-radius: 21px;
+            }
+
+            .form-panel {
+                padding: 32px 24px;
             }
 
             .heading h1 {
-                font-size: 24px;
+                font-size: 27px;
+            }
+
+            .mobile-brand {
+                margin-bottom: 30px;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                animation-duration: .01ms !important;
+                animation-iteration-count: 1 !important;
+                scroll-behavior: auto !important;
+                transition-duration: .01ms !important;
             }
         }
     </style>
@@ -273,24 +646,77 @@
 
 <body>
 
-<div class="login-container">
+<div class="background-orb orb-one"></div>
+<div class="background-orb orb-two"></div>
+<div class="background-orb orb-three"></div>
 
-    <a th:href="@{/}" class="brand">
-        <div class="brand-icon">C</div>
-        <div class="brand-name">
-            CRISTINA <span>SHOP</span>
+<main class="page-container">
+
+    <!-- PANEL VISUAL -->
+    <section class="visual-panel">
+
+        <a th:href="@{/}" class="brand">
+            <div class="brand-icon">C</div>
+            <div class="brand-name">
+                CRISTINA <span>SHOP</span>
+            </div>
+        </a>
+
+        <div class="visual-content">
+
+            <span class="visual-tag">✨ TU EXPERIENCIA DE COMPRA</span>
+
+            <h2>
+                Todo lo que buscas,
+                <span>en un solo lugar.</span>
+            </h2>
+
+            <p>
+                Descubre productos increíbles, encuentra tus favoritos
+                y disfruta de una experiencia de compra sencilla y cómoda.
+            </p>
+
+            <div class="shopping-scene">
+
+                <div class="floating-card card-left">
+                    <span>❤️</span>
+                    Tus favoritos
+                </div>
+
+                <div class="shopping-bag">🛍️</div>
+
+                <div class="floating-card card-right">
+                    <span>✨</span>
+                    Compra fácil
+                </div>
+
+            </div>
+
         </div>
-    </a>
 
-    <main class="login-card">
+        <div class="visual-footer">
+            © 2026 Cristina Shop · Tu tienda online
+        </div>
 
-        <div class="welcome-icon">🛍️</div>
+    </section>
+
+    <!-- PANEL LOGIN -->
+    <section class="form-panel">
+
+        <a th:href="@{/}" class="mobile-brand">
+            <div class="brand-icon">C</div>
+            <div class="brand-name">
+                CRISTINA <span>SHOP</span>
+            </div>
+        </a>
+
+        <div class="welcome-icon">👋</div>
 
         <div class="heading">
             <h1>¡Bienvenido!</h1>
             <p>
-                Inicia sesión para acceder a tu cuenta
-                y disfrutar de Cristina Shop.
+                Ingresa tus datos para acceder a tu cuenta
+                y continuar disfrutando de Cristina Shop.
             </p>
         </div>
 
@@ -306,6 +732,7 @@
 
         <form th:action="@{/login}" method="post">
 
+            <!-- CSRF DE SPRING SECURITY -->
             <input type="hidden"
                    th:if="${_csrf != null}"
                    th:name="${_csrf.parameterName}"
@@ -355,7 +782,7 @@
             </div>
 
             <button type="submit" class="btn-login">
-                Iniciar sesión →
+                Iniciar sesión <span>→</span>
             </button>
 
         </form>
@@ -365,22 +792,22 @@
             <p>¿Todavía no tienes una cuenta?</p>
 
             <a th:href="@{/registro}">
-                Crear una cuenta nueva
+                Crear una cuenta nueva →
             </a>
 
         </div>
 
-    </main>
+        <a th:href="@{/}" class="back-link">
+            ← Volver a la tienda
+        </a>
 
-    <a th:href="@{/}" class="back-link">
-        ← Volver a la tienda
-    </a>
+        <div class="footer">
+            © 2026 Cristina Shop. Todos los derechos reservados.
+        </div>
 
-    <div class="footer">
-        © 2026 Cristina Shop. Todos los derechos reservados.
-    </div>
+    </section>
 
-</div>
+</main>
 
 <script>
     const passwordInput = document.getElementById("password");
