@@ -159,14 +159,19 @@
             font-weight: bold;
         }
 
-        .btn-eliminar {
-            background: #c62828;
-            color: white;
+        .btn-eliminar,
+        .btn-inhabilitar,
+        .btn-habilitar {
             padding: 8px 12px;
             border: none;
             border-radius: 5px;
             cursor: pointer;
             font-weight: bold;
+            color: white;
+        }
+
+        .btn-eliminar {
+            background: #c62828;
         }
 
         .btn-eliminar:hover {
@@ -175,12 +180,6 @@
 
         .btn-inhabilitar {
             background: #e68a00;
-            color: white;
-            padding: 8px 12px;
-            border: none;
-            border-radius: 5px;
-            cursor: pointer;
-            font-weight: bold;
         }
 
         .btn-inhabilitar:hover {
@@ -189,12 +188,6 @@
 
         .btn-habilitar {
             background: #218838;
-            color: white;
-            padding: 8px 12px;
-            border: none;
-            border-radius: 5px;
-            cursor: pointer;
-            font-weight: bold;
         }
 
         .btn-habilitar:hover {
@@ -212,6 +205,121 @@
             margin-top: 5px;
         }
 
+        /* MODAL PERSONALIZADO */
+
+        .modal-confirmacion {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.65);
+            z-index: 99999;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            backdrop-filter: blur(3px);
+        }
+
+        .modal-confirmacion.mostrar {
+            display: flex;
+        }
+
+        .modal-contenido {
+            background: white;
+            width: 100%;
+            max-width: 430px;
+            border-radius: 16px;
+            padding: 30px;
+            text-align: center;
+            box-shadow: 0 15px 45px rgba(0, 0, 0, 0.25);
+            animation: aparecerModal 0.2s ease;
+        }
+
+        @keyframes aparecerModal {
+            from {
+                opacity: 0;
+                transform: translateY(-15px) scale(0.96);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        .modal-icono {
+            width: 75px;
+            height: 75px;
+            margin: 0 auto 18px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 35px;
+            background: #fff3df;
+        }
+
+        .modal-titulo {
+            color: #172337;
+            font-size: 23px;
+            margin-bottom: 12px;
+        }
+
+        .modal-mensaje {
+            color: #687386;
+            font-size: 15px;
+            line-height: 1.6;
+            margin-bottom: 25px;
+        }
+
+        .modal-botones {
+            display: flex;
+            gap: 12px;
+            justify-content: center;
+        }
+
+        .modal-btn {
+            flex: 1;
+            padding: 12px;
+            border: none;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .modal-cancelar {
+            background: #edf0f4;
+            color: #172337;
+        }
+
+        .modal-cancelar:hover {
+            background: #dce1e8;
+        }
+
+        .modal-aceptar {
+            background: #ff9900;
+            color: #172337;
+        }
+
+        .modal-aceptar:hover {
+            background: #e68a00;
+        }
+
+        .modal-aceptar.eliminar {
+            background: #c62828;
+            color: white;
+        }
+
+        .modal-aceptar.eliminar:hover {
+            background: #a51d1d;
+        }
+
+        .modal-aceptar.habilitar {
+            background: #218838;
+            color: white;
+        }
+
         @media (max-width: 600px) {
             .admin-container {
                 padding: 12px;
@@ -223,6 +331,14 @@
 
             .admin-header h1 {
                 font-size: 23px;
+            }
+
+            .modal-contenido {
+                padding: 23px;
+            }
+
+            .modal-botones {
+                flex-direction: column-reverse;
             }
         }
     </style>
@@ -280,7 +396,7 @@
        th:text="${error}">
     </p>
 
-    <!-- TABLA -->
+    <!-- TABLA DE PRODUCTOS -->
     <section class="admin-card">
 
         <h2>Catálogo de productos</h2>
@@ -363,7 +479,9 @@
                             <form th:if="${producto.activo}"
                                   th:action="@{/admin/productos/inhabilitar/{id}(id=${producto.id})}"
                                   method="post"
-                                  onsubmit="return confirm('¿Deseas inhabilitar este producto? Dejará de aparecer en la tienda.')">
+                                  class="form-confirmacion"
+                                  data-tipo="inhabilitar"
+                                  th:data-nombre="${producto.nombre}">
 
                                 <input type="hidden"
                                        th:name="${_csrf.parameterName}"
@@ -371,7 +489,7 @@
 
                                 <button type="submit"
                                         class="btn-inhabilitar">
-                                    Inhabilitar
+                                    🚫 Inhabilitar
                                 </button>
 
                             </form>
@@ -380,7 +498,9 @@
                             <form th:unless="${producto.activo}"
                                   th:action="@{/admin/productos/habilitar/{id}(id=${producto.id})}"
                                   method="post"
-                                  onsubmit="return confirm('¿Deseas volver a habilitar este producto?')">
+                                  class="form-confirmacion"
+                                  data-tipo="habilitar"
+                                  th:data-nombre="${producto.nombre}">
 
                                 <input type="hidden"
                                        th:name="${_csrf.parameterName}"
@@ -388,15 +508,17 @@
 
                                 <button type="submit"
                                         class="btn-habilitar">
-                                    Habilitar
+                                    ✅ Habilitar
                                 </button>
 
                             </form>
 
-                            <!-- ELIMINAR DEFINITIVAMENTE -->
+                            <!-- ELIMINAR -->
                             <form th:action="@{/admin/productos/eliminar/{id}(id=${producto.id})}"
                                   method="post"
-                                  onsubmit="return confirm('ATENCIÓN: ¿Estás seguro de eliminar definitivamente este producto? Esta acción no se puede deshacer.')">
+                                  class="form-confirmacion"
+                                  data-tipo="eliminar"
+                                  th:data-nombre="${producto.nombre}">
 
                                 <input type="hidden"
                                        th:name="${_csrf.parameterName}"
@@ -443,6 +565,175 @@
     </p>
 
 </div>
+
+<!-- MODAL PERSONALIZADO -->
+<div id="modalConfirmacion"
+     class="modal-confirmacion"
+     role="dialog"
+     aria-modal="true"
+     aria-labelledby="modalTitulo"
+     aria-describedby="modalMensaje">
+
+    <div class="modal-contenido">
+
+        <div class="modal-icono" id="modalIcono">
+            ⚠️
+        </div>
+
+        <h2 class="modal-titulo" id="modalTitulo">
+            Confirmar acción
+        </h2>
+
+        <p class="modal-mensaje" id="modalMensaje">
+            ¿Deseas continuar?
+        </p>
+
+        <div class="modal-botones">
+
+            <button type="button"
+                    class="modal-btn modal-cancelar"
+                    id="btnCancelar">
+                Cancelar
+            </button>
+
+            <button type="button"
+                    class="modal-btn modal-aceptar"
+                    id="btnAceptar">
+                Confirmar
+            </button>
+
+        </div>
+
+    </div>
+
+</div>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    const modal = document.getElementById("modalConfirmacion");
+    const titulo = document.getElementById("modalTitulo");
+    const mensaje = document.getElementById("modalMensaje");
+    const icono = document.getElementById("modalIcono");
+
+    const btnCancelar = document.getElementById("btnCancelar");
+    const btnAceptar = document.getElementById("btnAceptar");
+
+    let formularioPendiente = null;
+
+    const configuraciones = {
+
+        eliminar: {
+            titulo: "¿Eliminar producto?",
+            icono: "🗑️",
+            mensaje: "Vas a eliminar definitivamente este producto. Esta acción no se puede deshacer.",
+            boton: "Sí, eliminar",
+            clase: "eliminar"
+        },
+
+        inhabilitar: {
+            titulo: "¿Inhabilitar producto?",
+            icono: "🚫",
+            mensaje: "Este producto dejará de aparecer en la tienda, pero seguirá guardado en la administración.",
+            boton: "Sí, inhabilitar",
+            clase: ""
+        },
+
+        habilitar: {
+            titulo: "¿Habilitar producto?",
+            icono: "✅",
+            mensaje: "Este producto volverá a estar disponible en la tienda.",
+            boton: "Sí, habilitar",
+            clase: "habilitar"
+        }
+
+    };
+
+    // Interceptar formularios
+    document.querySelectorAll(".form-confirmacion").forEach(function (formulario) {
+
+        formulario.addEventListener("submit", function (evento) {
+
+            evento.preventDefault();
+
+            const tipo = formulario.dataset.tipo;
+            const nombre = formulario.dataset.nombre || "este producto";
+
+            const configuracion = configuraciones[tipo];
+
+            if (!configuracion) {
+                return;
+            }
+
+            formularioPendiente = formulario;
+
+            titulo.textContent = configuracion.titulo;
+            icono.textContent = configuracion.icono;
+
+            mensaje.textContent =
+                configuracion.mensaje + " Producto: " + nombre;
+
+            btnAceptar.textContent = configuracion.boton;
+
+            btnAceptar.className =
+                "modal-btn modal-aceptar " + configuracion.clase;
+
+            modal.classList.add("mostrar");
+
+            btnCancelar.focus();
+
+        });
+
+    });
+
+    // Cancelar
+    function cerrarModal() {
+
+        modal.classList.remove("mostrar");
+        formularioPendiente = null;
+
+    }
+
+    btnCancelar.addEventListener("click", cerrarModal);
+
+    // Confirmar
+    btnAceptar.addEventListener("click", function () {
+
+        if (!formularioPendiente) {
+            return;
+        }
+
+        const formulario = formularioPendiente;
+
+        formularioPendiente = null;
+
+        modal.classList.remove("mostrar");
+
+        // Enviar el formulario sin volver a disparar el evento submit
+        HTMLFormElement.prototype.submit.call(formulario);
+
+    });
+
+    // Cerrar al hacer clic fuera de la ventana
+    modal.addEventListener("click", function (evento) {
+
+        if (evento.target === modal) {
+            cerrarModal();
+        }
+
+    });
+
+    // Cerrar con Escape
+    document.addEventListener("keydown", function (evento) {
+
+        if (evento.key === "Escape" && modal.classList.contains("mostrar")) {
+            cerrarModal();
+        }
+
+    });
+
+});
+</script>
 
 </body>
 </html>
