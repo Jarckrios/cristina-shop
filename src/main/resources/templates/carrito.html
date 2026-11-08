@@ -1,0 +1,568 @@
+
+<!DOCTYPE html>
+<html lang="es"
+      xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Mi carrito | Cristina Shop</title>
+
+    <link rel="stylesheet" th:href="@{/css/estilos.css}">
+
+    <style>
+        .carrito-contenedor {
+            max-width: 1100px;
+            margin: 35px auto;
+            padding: 20px;
+        }
+
+        .carrito-contenedor h1 {
+            margin-bottom: 25px;
+        }
+
+        .carrito-layout {
+            display: grid;
+            grid-template-columns: 1fr 340px;
+            gap: 25px;
+            align-items: start;
+        }
+
+        .carrito-lista,
+        .resumen-carrito {
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 3px 15px #00000012;
+        }
+
+        .item-carrito {
+            display: grid;
+            grid-template-columns: 110px 1fr auto;
+            gap: 18px;
+            align-items: center;
+            padding: 18px 0;
+            border-bottom: 1px solid #eee;
+        }
+
+        .item-carrito img {
+            width: 110px;
+            height: 110px;
+            object-fit: contain;
+            border-radius: 8px;
+            background: #f7f7f7;
+        }
+
+        .item-carrito h3 {
+            margin: 0 0 8px;
+        }
+
+        .item-precio {
+            font-weight: bold;
+            color: #e68a00;
+        }
+
+        .cantidad-controles {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-top: 12px;
+        }
+
+        .cantidad-controles button {
+            width: 32px;
+            height: 32px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 18px;
+            background: #eee;
+        }
+
+        .cantidad-controles span {
+            min-width: 22px;
+            text-align: center;
+            font-weight: bold;
+        }
+
+        .eliminar-item {
+            border: none;
+            background: transparent;
+            color: #c62828;
+            cursor: pointer;
+            margin-top: 10px;
+            font-weight: bold;
+        }
+
+        .resumen-carrito h2 {
+            margin-top: 0;
+        }
+
+        .resumen-linea {
+            display: flex;
+            justify-content: space-between;
+            gap: 10px;
+            margin: 15px 0;
+        }
+
+        .opciones-envio {
+            margin-top: 22px;
+            padding: 15px;
+            border: 1px solid #eee;
+            border-radius: 10px;
+        }
+
+        .opciones-envio h3 {
+            margin: 0 0 15px;
+            font-size: 16px;
+        }
+
+        .opcion-envio {
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            padding: 12px 0;
+            cursor: pointer;
+        }
+
+        .opcion-envio + .opcion-envio {
+            border-top: 1px solid #eee;
+        }
+
+        .opcion-envio input {
+            margin-top: 4px;
+            accent-color: #ff9900;
+            width: 17px;
+            height: 17px;
+            cursor: pointer;
+        }
+
+        .opcion-envio-contenido {
+            flex: 1;
+        }
+
+        .opcion-envio-titulo {
+            display: flex;
+            justify-content: space-between;
+            gap: 8px;
+            font-weight: bold;
+        }
+
+        .opcion-envio-descripcion {
+            display: block;
+            margin-top: 5px;
+            color: #777;
+            font-size: 12px;
+        }
+
+        .envio-gratis {
+            color: #16813b;
+        }
+
+        .envio-express-precio {
+            color: #e68a00;
+        }
+
+        /* Cupones */
+
+        .seccion-cupon {
+            margin-top: 22px;
+            padding: 16px;
+            border: 1px solid #eee;
+            border-radius: 10px;
+            background: #fffdf8;
+        }
+
+        .seccion-cupon h3 {
+            margin: 0 0 8px;
+            font-size: 16px;
+        }
+
+        .seccion-cupon p {
+            color: #777;
+            font-size: 12px;
+            margin: 0 0 12px;
+        }
+
+        .cupon-formulario {
+            display: flex;
+            gap: 8px;
+        }
+
+        .cupon-formulario input {
+            min-width: 0;
+            flex: 1;
+            padding: 11px;
+            border: 1px solid #ddd;
+            border-radius: 7px;
+            outline: none;
+            text-transform: uppercase;
+        }
+
+        .cupon-formulario input:focus {
+            border-color: #ff9900;
+        }
+
+        .btn-cupon {
+            padding: 10px 13px;
+            border: none;
+            border-radius: 7px;
+            background: #172337;
+            color: white;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .btn-cupon:hover {
+            background: #263c5c;
+        }
+
+        .btn-quitar-cupon {
+            width: 100%;
+            margin-top: 10px;
+            padding: 9px;
+            border: 1px solid #c62828;
+            border-radius: 7px;
+            color: #c62828;
+            background: white;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .mensaje-cupon {
+            margin-top: 10px !important;
+            margin-bottom: 0 !important;
+            font-size: 13px !important;
+            line-height: 1.5;
+        }
+
+        .mensaje-cupon.exito {
+            color: #16813b;
+        }
+
+        .mensaje-cupon.error {
+            color: #c62828;
+        }
+
+        .cupon-aplicado {
+            margin-top: 12px;
+            padding: 11px;
+            border-radius: 7px;
+            background: #eaf7ed;
+            color: #16813b;
+            font-size: 13px;
+        }
+
+        .total-carrito {
+            border-top: 1px solid #ddd;
+            padding-top: 15px;
+            font-size: 20px;
+            font-weight: bold;
+        }
+
+        .btn-comprar {
+            display: block;
+            width: 100%;
+            padding: 14px;
+            border: none;
+            border-radius: 7px;
+            background: #ff9900;
+            color: #172337;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 20px;
+        }
+
+        .btn-comprar:hover {
+            background: #ed8e00;
+        }
+
+        .btn-vaciar {
+            border: none;
+            background: transparent;
+            color: #c62828;
+            cursor: pointer;
+            font-weight: bold;
+            margin-top: 15px;
+        }
+
+        .carrito-vacio {
+            text-align: center;
+            padding: 45px 15px;
+        }
+
+        .carrito-vacio .icono {
+            font-size: 55px;
+        }
+
+        .carrito-vacio a,
+        .volver-tienda {
+            display: inline-block;
+            margin-top: 15px;
+            padding: 12px 18px;
+            background: #172337;
+            color: white;
+            border-radius: 7px;
+            text-decoration: none;
+        }
+
+        .mensaje-carrito {
+            padding: 12px;
+            border-radius: 7px;
+            margin-bottom: 15px;
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .nota-resumen {
+            font-size: 12px;
+            color: #777;
+            line-height: 1.5;
+            margin-top: 12px;
+        }
+
+        @media (max-width: 750px) {
+            .carrito-layout {
+                grid-template-columns: 1fr;
+            }
+
+            .item-carrito {
+                grid-template-columns: 80px 1fr;
+            }
+
+            .item-carrito img {
+                width: 80px;
+                height: 80px;
+            }
+
+            .item-total {
+                grid-column: 2;
+            }
+
+            .cupon-formulario {
+                flex-direction: column;
+            }
+
+            .btn-cupon {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="barra-superior">
+        Envíos disponibles en Guayaquil y todo Ecuador
+    </div>
+
+    <header class="encabezado">
+
+        <a th:href="@{/}" class="logo">
+            CRISTINA <span>SHOP</span>
+        </a>
+
+        <div class="acciones">
+            <a th:href="@{/}">
+                Seguir comprando
+            </a>
+        </div>
+
+    </header>
+
+    <main class="carrito-contenedor">
+
+        <h1>🛒 Mi carrito de compras</h1>
+
+        <div id="mensajeCarrito"
+             class="mensaje-carrito"
+             hidden>
+        </div>
+
+        <div id="carritoVacio" class="carrito-vacio" hidden>
+
+            <div class="icono">🛒</div>
+
+            <h2>Tu carrito está vacío</h2>
+
+            <p>
+                Todavía no has agregado productos a tu carrito.
+            </p>
+
+            <a th:href="@{/}">
+                Explorar productos
+            </a>
+
+        </div>
+
+        <div id="carritoContenido" class="carrito-layout" hidden>
+
+            <section class="carrito-lista">
+
+                <div id="listaCarrito"></div>
+
+                <button id="vaciarCarrito" class="btn-vaciar">
+                    Vaciar carrito
+                </button>
+
+            </section>
+
+            <aside class="resumen-carrito">
+
+                <h2>Resumen de compra</h2>
+
+                <div class="resumen-linea">
+                    <span>Productos:</span>
+                    <span id="cantidadResumen">0</span>
+                </div>
+
+                <div class="resumen-linea">
+                    <span>Subtotal:</span>
+                    <strong id="subtotalCarrito">$0.00</strong>
+                </div>
+
+                <section class="seccion-cupon">
+
+                    <h3>🎟️ ¿Tienes un cupón?</h3>
+
+                    <p>
+                        Ingresa tu código promocional para obtener un descuento.
+                    </p>
+
+                    <div class="cupon-formulario">
+
+                        <input
+                            type="text"
+                            id="codigoCupon"
+                            placeholder="Ejemplo: CRISTINA10"
+                            maxlength="50"
+                            autocomplete="off">
+
+                        <button
+                            type="button"
+                            id="btnAplicarCupon"
+                            class="btn-cupon">
+                            Aplicar
+                        </button>
+
+                    </div>
+
+                    <p
+                        id="mensajeCupon"
+                        class="mensaje-cupon"
+                        aria-live="polite">
+                    </p>
+
+                    <div
+                        id="cuponAplicado"
+                        class="cupon-aplicado"
+                        hidden>
+                    </div>
+
+                    <button
+                        type="button"
+                        id="btnQuitarCupon"
+                        class="btn-quitar-cupon"
+                        hidden>
+                        Quitar cupón
+                    </button>
+
+                </section>
+
+                <div class="opciones-envio">
+
+                    <h3>🚚 Selecciona tu envío</h3>
+
+                    <label class="opcion-envio">
+
+                        <input
+                            type="radio"
+                            name="tipoEnvio"
+                            id="envioNormal"
+                            value="NORMAL"
+                            checked>
+
+                        <span class="opcion-envio-contenido">
+
+                            <span class="opcion-envio-titulo">
+                                <span>Envío normal</span>
+                                <span class="envio-gratis">GRATIS</span>
+                            </span>
+
+                            <span class="opcion-envio-descripcion">
+                                Entrega estándar sin costo adicional.
+                            </span>
+
+                        </span>
+
+                    </label>
+
+                    <label class="opcion-envio">
+
+                        <input
+                            type="radio"
+                            name="tipoEnvio"
+                            id="envioExpress"
+                            value="EXPRESS">
+
+                        <span class="opcion-envio-contenido">
+
+                            <span class="opcion-envio-titulo">
+                                <span>Envío express</span>
+                                <span class="envio-express-precio">$5.00</span>
+                            </span>
+
+                            <span class="opcion-envio-descripcion">
+                                Entrega estimada en 1 día.
+                            </span>
+
+                        </span>
+
+                    </label>
+
+                </div>
+
+                <div class="resumen-linea">
+                    <span>IVA (15%):</span>
+                    <span id="ivaCarrito">$0.00</span>
+                </div>
+
+                <div class="resumen-linea">
+                    <span>Descuento:</span>
+                    <span id="descuentoCarrito">$0.00</span>
+                </div>
+
+                <div class="resumen-linea">
+                    <span>Envío:</span>
+                    <span id="envioCarrito">$0.00</span>
+                </div>
+
+                <div class="resumen-linea total-carrito">
+                    <span>Total:</span>
+                    <span id="totalCarrito">$0.00</span>
+                </div>
+
+                <button id="btnComprar" class="btn-comprar">
+                    Continuar con la compra
+                </button>
+
+                <p class="nota-resumen">
+                    El IVA se calcula sobre el subtotal después de aplicar
+                    el descuento del cupón. El envío normal es gratuito.
+                </p>
+
+            </aside>
+
+        </div>
+
+        <a th:href="@{/}" class="volver-tienda">
+            ← Volver a la tienda
+        </a>
+
+    </main>
+
+    <script th:src="@{/js/carrito.js}"></script>
+
+</body>
+</html>

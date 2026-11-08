@@ -1,0 +1,173 @@
+
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Formulario de local | Cristina Shop</title>
+    <link rel="stylesheet" th:href="@{/css/estilos.css}">
+
+    <style>
+        .formulario-contenedor {
+            max-width: 650px;
+            margin: 40px auto;
+            padding: 25px;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 4px 20px rgba(0,0,0,.08);
+        }
+
+        .formulario-contenedor h1 {
+            color: #ad1457;
+            margin-bottom: 25px;
+        }
+
+        .campo {
+            margin-bottom: 18px;
+        }
+
+        .campo label {
+            display: block;
+            font-weight: bold;
+            margin-bottom: 7px;
+        }
+
+        .campo input,
+        .campo select {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            box-sizing: border-box;
+        }
+
+        .botones {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-top: 25px;
+        }
+
+        .boton {
+            padding: 12px 20px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        .guardar {
+            background: #e91e63;
+            color: white;
+        }
+
+        .cancelar {
+            background: #eee;
+            color: #333;
+        }
+    </style>
+</head>
+
+<body>
+
+<header class="encabezado">
+    <a th:href="@{/}" class="logo">
+        CRISTINA <span>SHOP</span>
+    </a>
+</header>
+
+<main class="formulario-contenedor">
+
+    <h1 th:text="${titulo}">Registrar local</h1>
+
+    <form th:action="@{/admin/locales/guardar}"
+          th:object="${local}"
+          method="post">
+
+        <input type="hidden" th:field="*{id}">
+
+        <div class="campo">
+            <label for="nombre">Nombre del local</label>
+            <input type="text"
+                   id="nombre"
+                   th:field="*{nombre}"
+                   maxlength="120"
+                   placeholder="Ej. Cristina Shop - Alborada"
+                   required>
+        </div>
+
+        <div class="campo">
+            <label for="zona">Zona de Guayaquil</label>
+            <select id="zona" th:field="*{zona}" required>
+                <option value="">Selecciona una zona</option>
+                <option value="NORTE">Norte</option>
+                <option value="CENTRO">Centro</option>
+                <option value="SUR">Sur</option>
+            </select>
+        </div>
+
+        <div class="campo">
+            <label for="direccion">Dirección exacta</label>
+            <input type="text"
+                   id="direccion"
+                   th:field="*{direccion}"
+                   maxlength="300"
+                   placeholder="Calle, avenida, referencia..."
+                   required>
+        </div>
+
+        <div class="campo">
+            <label for="telefono">Teléfono</label>
+            <input type="tel"
+                   id="telefono"
+                   th:field="*{telefono}"
+                   maxlength="20"
+                   placeholder="Ej. 04 123 4567">
+        </div>
+
+        <div class="campo">
+            <label for="horario">Horario de atención</label>
+            <input type="text"
+                   id="horario"
+                   th:field="*{horario}"
+                   maxlength="100"
+                   placeholder="Lunes a sábado, 09:00 a 18:00">
+        </div>
+
+        <div class="campo">
+            <label for="ubicacionMaps">Enlace de Google Maps</label>
+            <input type="url"
+                   id="ubicacionMaps"
+                   th:field="*{ubicacionMaps}"
+                   maxlength="500"
+                   placeholder="https://maps.google.com/...">
+        </div>
+
+        <div class="campo" th:if="${local.id != null}">
+            <label>
+                <input type="checkbox"
+                       th:field="*{activo}"
+                       style="width:auto;">
+                Local activo
+            </label>
+        </div>
+
+        <div class="botones">
+
+            <button type="submit" class="boton guardar">
+                Guardar local
+            </button>
+
+            <a th:href="@{/admin/locales}" class="boton cancelar">
+                Cancelar
+            </a>
+
+        </div>
+
+    </form>
+
+</main>
+
+</body>
+</html>

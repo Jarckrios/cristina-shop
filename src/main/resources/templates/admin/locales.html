@@ -1,0 +1,195 @@
+
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Administrar locales | Cristina Shop</title>
+    <link rel="stylesheet" th:href="@{/css/estilos.css}">
+
+    <style>
+        .admin-locales {
+            max-width: 1200px;
+            margin: 35px auto;
+            padding: 20px;
+        }
+
+        .admin-locales h1 {
+            color: #ad1457;
+        }
+
+        .acciones-locales {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin: 20px 0;
+        }
+
+        .btn-local {
+            display: inline-block;
+            padding: 11px 17px;
+            border-radius: 8px;
+            background: #e91e63;
+            color: white;
+            text-decoration: none;
+            border: none;
+            cursor: pointer;
+        }
+
+        .tabla-contenedor {
+            overflow-x: auto;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 3px 15px rgba(0,0,0,.07);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 750px;
+        }
+
+        th, td {
+            padding: 14px;
+            text-align: left;
+            border-bottom: 1px solid #eee;
+        }
+
+        th {
+            background: #fce4ec;
+            color: #ad1457;
+        }
+
+        .estado-activo {
+            color: #16803c;
+            font-weight: bold;
+        }
+
+        .estado-inactivo {
+            color: #888;
+            font-weight: bold;
+        }
+
+        .btn-editar {
+            background: #1976d2;
+        }
+
+        .btn-eliminar {
+            background: #d32f2f;
+        }
+
+        .mensaje {
+            padding: 12px;
+            margin: 12px 0;
+            border-radius: 8px;
+            background: #e8f5e9;
+            color: #216b32;
+        }
+
+        .mensaje-error {
+            background: #ffebee;
+            color: #b71c1c;
+        }
+    </style>
+</head>
+
+<body>
+
+<header class="encabezado">
+    <a th:href="@{/}" class="logo">
+        CRISTINA <span>SHOP</span>
+    </a>
+
+    <div class="acciones">
+        <a th:href="@{/admin/productos}">Productos</a>
+        <a th:href="@{/}">Ver tienda</a>
+    </div>
+</header>
+
+<main class="admin-locales">
+
+    <h1>📍 Administración de locales</h1>
+    <p>Gestiona las sucursales de Cristina Shop en Guayaquil.</p>
+
+    <div class="mensaje" th:if="${exito}" th:text="${exito}"></div>
+    <div class="mensaje mensaje-error"
+         th:if="${error}" th:text="${error}"></div>
+
+    <div class="acciones-locales">
+        <a th:href="@{/admin/locales/nuevo}" class="btn-local">
+            + Registrar nuevo local
+        </a>
+    </div>
+
+    <div class="tabla-contenedor">
+
+        <table>
+            <thead>
+            <tr>
+                <th>Nombre</th>
+                <th>Zona</th>
+                <th>Dirección</th>
+                <th>Teléfono</th>
+                <th>Estado</th>
+                <th>Acciones</th>
+            </tr>
+            </thead>
+
+            <tbody>
+
+            <tr th:each="local : ${locales}">
+
+                <td th:text="${local.nombre}"></td>
+                <td th:text="${local.zona}"></td>
+                <td th:text="${local.direccion}"></td>
+                <td th:text="${local.telefono}"></td>
+
+                <td>
+                    <span th:if="${local.activo}" class="estado-activo">
+                        Activo
+                    </span>
+
+                    <span th:unless="${local.activo}" class="estado-inactivo">
+                        Inactivo
+                    </span>
+                </td>
+
+                <td>
+                    <a th:href="@{/admin/locales/editar/{id}(id=${local.id})}"
+                       class="btn-local btn-editar">
+                        Editar
+                    </a>
+
+                    <form th:if="${local.activo}"
+                          th:action="@{/admin/locales/eliminar/{id}(id=${local.id})}"
+                          method="post"
+                          style="display:inline;">
+
+                        <input type="hidden"
+                               th:name="${_csrf.parameterName}"
+                               th:value="${_csrf.token}">
+
+                        <button type="submit"
+                                class="btn-local btn-eliminar"
+                                onclick="return confirm('¿Deseas retirar este local de la lista activa?')">
+                            Eliminar
+                        </button>
+
+                    </form>
+                </td>
+
+            </tr>
+
+            <tr th:if="${#lists.isEmpty(locales)}">
+                <td colspan="6">Todavía no hay locales registrados.</td>
+            </tr>
+
+            </tbody>
+        </table>
+
+    </div>
+
+</main>
+
+</body>
+</html>

@@ -1,0 +1,304 @@
+
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Pedido confirmado | Cristina Shop</title>
+
+    <link rel="stylesheet" th:href="@{/css/estilos.css}">
+
+    <style>
+        .confirmacion {
+            max-width: 750px;
+            margin: 45px auto;
+            padding: 25px;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 3px 15px #00000012;
+        }
+
+        .confirmacion-cabecera {
+            text-align: center;
+            padding: 25px 10px;
+        }
+
+        .confirmacion-icono {
+            font-size: 65px;
+        }
+
+        .numero-pedido {
+            color: #e68a00;
+            font-size: 24px;
+            font-weight: bold;
+        }
+
+        .detalle-confirmacion {
+            border-top: 1px solid #ddd;
+            padding: 18px 0;
+        }
+
+        .fila {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            padding: 9px 0;
+        }
+
+        .fila span {
+            color: #555;
+        }
+
+        .fila strong {
+            text-align: right;
+            color: #222;
+        }
+
+        .separador {
+            border-top: 1px dashed #ddd;
+            margin: 12px 0;
+        }
+
+        .envio-tipo {
+            background: #fff7e8;
+            padding: 12px;
+            border-radius: 8px;
+            margin: 12px 0;
+        }
+
+        .total {
+            font-size: 21px;
+            font-weight: bold;
+            border-top: 1px solid #ddd;
+            margin-top: 10px;
+            padding-top: 15px;
+        }
+
+        .total strong {
+            color: #e68a00;
+            font-size: 23px;
+        }
+
+        .boton-inicio {
+            display: block;
+            text-align: center;
+            padding: 14px;
+            background: #ff9900;
+            color: #172337;
+            border-radius: 7px;
+            text-decoration: none;
+            font-weight: bold;
+            margin-top: 25px;
+        }
+
+        .boton-inicio:hover {
+            background: #e88900;
+        }
+
+        @media(max-width: 500px) {
+            .confirmacion {
+                margin: 20px 12px;
+                padding: 18px;
+            }
+
+            .fila {
+                align-items: flex-start;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="barra-superior">
+        Gracias por comprar en Cristina Shop
+    </div>
+
+    <header class="encabezado">
+        <a th:href="@{/}" class="logo">
+            CRISTINA <span>SHOP</span>
+        </a>
+    </header>
+
+    <main class="confirmacion">
+
+        <div class="confirmacion-cabecera">
+
+            <div class="confirmacion-icono">✅</div>
+
+            <h1>¡Pedido registrado!</h1>
+
+            <p>
+                Hemos recibido tu pedido correctamente.
+            </p>
+
+            <p>
+                Número de pedido:
+            </p>
+
+            <div class="numero-pedido">
+                #<span th:text="${pedido.id}"></span>
+            </div>
+
+            <p>
+                Estado:
+                <strong th:text="${pedido.estado}"></strong>
+            </p>
+
+        </div>
+
+        <!-- DATOS DE ENTREGA -->
+        <section class="detalle-confirmacion">
+
+            <h2>Datos de entrega</h2>
+
+            <div class="fila">
+                <span>Cliente:</span>
+                <strong>
+                    <span th:text="${pedido.nombres}"></span>
+                    <span th:text="${pedido.apellidos}"></span>
+                </strong>
+            </div>
+
+            <div class="fila">
+                <span>Correo:</span>
+                <strong th:text="${pedido.email}"></strong>
+            </div>
+
+            <div class="fila">
+                <span>Teléfono:</span>
+                <strong th:text="${pedido.telefono}"></strong>
+            </div>
+
+            <div class="fila">
+                <span>Provincia:</span>
+                <strong th:text="${pedido.provincia}"></strong>
+            </div>
+
+            <div class="fila">
+                <span>Ciudad:</span>
+                <strong th:text="${pedido.ciudad}"></strong>
+            </div>
+
+            <div class="fila">
+                <span>Dirección:</span>
+                <strong th:text="${pedido.direccion}"></strong>
+            </div>
+
+            <div class="fila"
+                 th:if="${pedido.referencia != null and !pedido.referencia.isEmpty()}">
+                <span>Referencia:</span>
+                <strong th:text="${pedido.referencia}"></strong>
+            </div>
+
+        </section>
+
+        <!-- PRODUCTOS -->
+        <section class="detalle-confirmacion">
+
+            <h2>Productos comprados</h2>
+
+            <div th:each="detalle : ${pedido.detalles}"
+                 class="fila">
+
+                <span>
+                    <span th:text="${detalle.nombreProducto}"></span>
+                    ×
+                    <span th:text="${detalle.cantidad}"></span>
+                </span>
+
+                <strong>
+                    $<span th:text="${#numbers.formatDecimal(detalle.subtotal, 1, 2)}"></span>
+                </strong>
+
+            </div>
+
+        </section>
+
+        <!-- RESUMEN ECONÓMICO -->
+        <section class="detalle-confirmacion">
+
+            <h2>Resumen de pago</h2>
+
+            <div class="fila">
+                <span>Subtotal de productos:</span>
+                <strong>
+                    $<span th:text="${#numbers.formatDecimal(pedido.subtotal, 1, 2)}"></span>
+                </strong>
+            </div>
+
+            <div class="fila">
+                <span>IVA (15%):</span>
+                <strong>
+                    $<span th:text="${#numbers.formatDecimal(pedido.iva, 1, 2)}"></span>
+                </strong>
+            </div>
+
+            <div class="fila">
+                <span>Descuento:</span>
+                <strong>
+                    -$<span th:text="${#numbers.formatDecimal(pedido.descuento, 1, 2)}"></span>
+                </strong>
+            </div>
+
+            <div class="separador"></div>
+
+            <div class="envio-tipo">
+
+                <div class="fila">
+                    <span>Tipo de envío:</span>
+
+                    <strong th:if="${pedido.tipoEnvio == 'EXPRESS'}">
+                        Express
+                    </strong>
+
+                    <strong th:unless="${pedido.tipoEnvio == 'EXPRESS'}">
+                        Normal
+                    </strong>
+                </div>
+
+                <div class="fila" th:if="${pedido.tipoEnvio == 'EXPRESS'}">
+                    <span>Tiempo estimado:</span>
+                    <strong>1 día</strong>
+                </div>
+
+                <div class="fila">
+                    <span>Costo de envío:</span>
+                    <strong>
+                        $<span th:text="${#numbers.formatDecimal(pedido.costoEnvio, 1, 2)}"></span>
+                    </strong>
+                </div>
+
+            </div>
+
+            <div class="fila total">
+                <span>Total:</span>
+
+                <strong>
+                    $<span th:text="${#numbers.formatDecimal(pedido.total, 1, 2)}"></span>
+                </strong>
+            </div>
+
+        </section>
+
+        <p>
+            Tu pedido está pendiente de revisión por parte de la tienda.
+        </p>
+
+        <a th:href="@{/}" class="boton-inicio">
+            Volver a la tienda
+        </a>
+
+    </main>
+
+    <script>
+        // Limpiar el carrito después de registrar el pedido.
+        localStorage.removeItem("cristinaCarrito");
+        localStorage.removeItem("cristinaTipoEnvio");
+    </script>
+
+</body>
+</html>

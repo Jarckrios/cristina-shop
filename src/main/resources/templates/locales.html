@@ -1,0 +1,218 @@
+
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nuestros locales | Cristina Shop</title>
+    <link rel="stylesheet" th:href="@{/css/estilos.css}">
+
+    <style>
+        .locales-contenedor {
+            max-width: 1200px;
+            margin: 40px auto;
+            padding: 20px;
+        }
+
+        .locales-portada {
+            text-align: center;
+            padding: 45px 20px;
+            background: linear-gradient(135deg, #fce4ec, #f3e5f5);
+            border-radius: 18px;
+            margin-bottom: 35px;
+        }
+
+        .locales-portada h1 {
+            color: #ad1457;
+            font-size: 32px;
+            margin-bottom: 10px;
+        }
+
+        .filtros-zona {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 12px;
+            margin-bottom: 30px;
+        }
+
+        .filtros-zona a {
+            padding: 12px 23px;
+            background: white;
+            border: 1px solid #e91e63;
+            border-radius: 25px;
+            color: #c2185b;
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        .filtros-zona a:hover,
+        .filtros-zona a.activo {
+            background: #e91e63;
+            color: white;
+        }
+
+        .locales-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 22px;
+        }
+
+        .local-card {
+            background: white;
+            border-radius: 15px;
+            padding: 23px;
+            box-shadow: 0 4px 18px rgba(0,0,0,.08);
+            border: 1px solid #f2d5e0;
+        }
+
+        .local-card h3 {
+            color: #ad1457;
+            margin-bottom: 12px;
+        }
+
+        .zona-etiqueta {
+            display: inline-block;
+            background: #fce4ec;
+            color: #ad1457;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+            margin-bottom: 12px;
+        }
+
+        .local-info {
+            color: #555;
+            line-height: 1.8;
+            margin-bottom: 8px;
+            overflow-wrap: anywhere;
+        }
+
+        .mapa-link {
+            display: inline-block;
+            margin-top: 12px;
+            background: #e91e63;
+            color: white;
+            padding: 10px 16px;
+            border-radius: 8px;
+            text-decoration: none;
+        }
+
+        .sin-locales {
+            text-align: center;
+            padding: 40px;
+            color: #777;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="barra-superior">
+    Nuestros locales disponibles en Guayaquil, Ecuador
+</div>
+
+<header class="encabezado">
+    <a th:href="@{/}" class="logo">
+        CRISTINA <span>SHOP</span>
+    </a>
+
+    <div class="acciones">
+        <a th:href="@{/}">Volver a la tienda</a>
+        <a th:href="@{/carrito}">🛒 Carrito</a>
+    </div>
+</header>
+
+<main class="locales-contenedor">
+
+    <section class="locales-portada">
+        <h1>📍 Nuestros locales</h1>
+        <p>
+            Estamos más cerca de ti. Encuentra nuestras sucursales
+            en el norte, centro y sur de Guayaquil.
+        </p>
+    </section>
+
+    <div class="filtros-zona">
+
+        <a th:href="@{/locales}"
+           th:classappend="${zonaSeleccionada == 'TODAS'} ? 'activo' : ''">
+            Todas las zonas
+        </a>
+
+        <a th:href="@{/locales(zona='NORTE')}"
+           th:classappend="${zonaSeleccionada == 'NORTE'} ? 'activo' : ''">
+            Norte
+        </a>
+
+        <a th:href="@{/locales(zona='CENTRO')}"
+           th:classappend="${zonaSeleccionada == 'CENTRO'} ? 'activo' : ''">
+            Centro
+        </a>
+
+        <a th:href="@{/locales(zona='SUR')}"
+           th:classappend="${zonaSeleccionada == 'SUR'} ? 'activo' : ''">
+            Sur
+        </a>
+
+    </div>
+
+    <div class="locales-grid">
+
+        <article class="local-card"
+                 th:each="local : ${locales}">
+
+            <span class="zona-etiqueta"
+                  th:text="${local.zona}">
+                NORTE
+            </span>
+
+            <h3 th:text="${local.nombre}">
+                Nombre del local
+            </h3>
+
+            <p class="local-info">
+                📍 <strong>Dirección:</strong>
+                <span th:text="${local.direccion}"></span>
+            </p>
+
+            <p class="local-info"
+               th:if="${local.telefono != null and !local.telefono.isEmpty()}">
+                📞 <strong>Teléfono:</strong>
+                <span th:text="${local.telefono}"></span>
+            </p>
+
+            <p class="local-info"
+               th:if="${local.horario != null and !local.horario.isEmpty()}">
+                🕒 <strong>Horario:</strong>
+                <span th:text="${local.horario}"></span>
+            </p>
+
+            <a th:if="${local.ubicacionMaps != null and !local.ubicacionMaps.isEmpty()}"
+               th:href="${local.ubicacionMaps}"
+               target="_blank"
+               rel="noopener noreferrer"
+               class="mapa-link">
+                Ver ubicación en Maps
+            </a>
+
+        </article>
+
+    </div>
+
+    <div class="sin-locales" th:if="${#lists.isEmpty(locales)}">
+        <h2>No hay locales registrados en esta zona.</h2>
+        <p>Pronto tendremos nuevas sucursales.</p>
+    </div>
+
+</main>
+
+<footer class="pie">
+    <h2>CRISTINA SHOP</h2>
+    <p>Tu tienda, todo en un solo lugar.</p>
+    <p>© 2026 Cristina Shop. Todos los derechos reservados.</p>
+</footer>
+
+</body>
+</html>

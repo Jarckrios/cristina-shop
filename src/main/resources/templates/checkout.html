@@ -1,0 +1,584 @@
+
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Finalizar compra | Cristina Shop</title>
+
+    <link rel="stylesheet" th:href="@{/css/estilos.css}">
+
+    <style>
+        .checkout-contenedor {
+            max-width: 850px;
+            margin: 35px auto;
+            padding: 20px;
+        }
+
+        .checkout-formulario {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 3px 15px #00000012;
+        }
+
+        .checkout-formulario h2 {
+            margin-top: 25px;
+        }
+
+        .checkout-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 18px;
+        }
+
+        .campo {
+            display: flex;
+            flex-direction: column;
+            gap: 7px;
+        }
+
+        .campo-completo {
+            grid-column: 1 / -1;
+        }
+
+        .campo input,
+        .campo textarea,
+        .campo select {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ccc;
+            border-radius: 7px;
+            box-sizing: border-box;
+            font-size: 15px;
+            background: white;
+        }
+
+        .campo select {
+            cursor: pointer;
+        }
+
+        .campo select:disabled {
+            background: #f1f1f1;
+            color: #777;
+            cursor: not-allowed;
+        }
+
+        .campo textarea {
+            resize: vertical;
+            min-height: 85px;
+        }
+
+        .btn-confirmar {
+            width: 100%;
+            padding: 15px;
+            border: none;
+            border-radius: 7px;
+            background: #ff9900;
+            color: #172337;
+            font-weight: bold;
+            font-size: 16px;
+            cursor: pointer;
+            margin-top: 25px;
+        }
+
+        .btn-confirmar:hover {
+            background: #e88900;
+        }
+
+        .error-checkout {
+            background: #fce4e4;
+            color: #a00000;
+            padding: 12px;
+            border-radius: 7px;
+            margin-bottom: 18px;
+        }
+
+        .checkout-cupon {
+            background: #fff8ed;
+            border: 1px solid #ffdfb0;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 20px;
+        }
+
+        .checkout-cupon strong {
+            color: #9a5a00;
+        }
+
+        @media(max-width: 600px) {
+            .checkout-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .campo-completo {
+                grid-column: auto;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="barra-superior">
+        Envíos disponibles en Guayaquil y todo Ecuador
+    </div>
+
+    <header class="encabezado">
+        <a th:href="@{/}" class="logo">
+            CRISTINA <span>SHOP</span>
+        </a>
+
+        <a th:href="@{/carrito}">
+            Volver al carrito
+        </a>
+    </header>
+
+    <main class="checkout-contenedor">
+
+        <h1>Finalizar compra</h1>
+
+        <p>Ingresa los datos donde deseas recibir tu pedido.</p>
+
+        <form class="checkout-formulario"
+              th:action="@{/checkout}"
+              method="post"
+              id="formCheckout">
+
+            <input type="hidden"
+                   th:name="${_csrf.parameterName}"
+                   th:value="${_csrf.token}">
+
+            <input type="hidden"
+                   name="carritoJson"
+                   id="carritoJson">
+
+            <input type="hidden"
+                   name="tipoEnvio"
+                   id="tipoEnvio"
+                   th:value="${pedido.tipoEnvio}">
+
+            <!-- Código del cupón aplicado -->
+            <input type="hidden"
+                   name="codigoCupon"
+                   id="codigoCupon"
+                   th:value="${pedido.codigoCupon}">
+
+            <div th:if="${error}"
+                 class="error-checkout"
+                 th:text="${error}">
+            </div>
+
+            <div class="checkout-cupon"
+                 id="resumenCupon"
+                 hidden>
+
+                <strong>Descuento aplicado</strong>
+
+                <p>
+                    Cupón:
+                    <span id="codigoCuponResumen"></span>
+                </p>
+
+                <p>
+                    El descuento se verificará nuevamente al confirmar tu pedido.
+                </p>
+
+            </div>
+
+            <h2>Datos personales</h2>
+
+            <div class="checkout-grid">
+
+                <div class="campo">
+                    <label for="nombres">Nombres *</label>
+                    <input type="text"
+                           id="nombres"
+                           name="nombres"
+                           th:value="${pedido.nombres}"
+                           required
+                           maxlength="120">
+                </div>
+
+                <div class="campo">
+                    <label for="apellidos">Apellidos *</label>
+                    <input type="text"
+                           id="apellidos"
+                           name="apellidos"
+                           th:value="${pedido.apellidos}"
+                           required
+                           maxlength="120">
+                </div>
+
+                <div class="campo">
+                    <label for="email">Correo electrónico *</label>
+                    <input type="email"
+                           id="email"
+                           name="email"
+                           th:value="${pedido.email}"
+                           required
+                           maxlength="150">
+                </div>
+
+                <div class="campo">
+                    <label for="telefono">Teléfono *</label>
+                    <input type="tel"
+                           id="telefono"
+                           name="telefono"
+                           th:value="${pedido.telefono}"
+                           required
+                           pattern="09[0-9]{8}"
+                           maxlength="10"
+                           placeholder="09XXXXXXXX">
+                </div>
+
+            </div>
+
+            <h2>Dirección de entrega</h2>
+
+            <div class="checkout-grid">
+
+                <div class="campo">
+                    <label for="provincia">Provincia *</label>
+
+                    <select id="provincia"
+                            name="provincia"
+                            required
+                            th:attr="data-seleccionada=${pedido.provincia}">
+
+                        <option value="">Selecciona una provincia</option>
+
+                    </select>
+                </div>
+
+                <div class="campo">
+                    <label for="ciudad">Ciudad o cantón *</label>
+
+                    <select id="ciudad"
+                            name="ciudad"
+                            required
+                            disabled
+                            th:attr="data-seleccionada=${pedido.ciudad}">
+
+                        <option value="">
+                            Primero selecciona una provincia
+                        </option>
+
+                    </select>
+                </div>
+
+                <div class="campo campo-completo">
+                    <label for="direccion">Dirección completa *</label>
+
+                    <textarea id="direccion"
+                              name="direccion"
+                              required
+                              maxlength="250"
+                              placeholder="Calles, número de casa, sector..."
+                              th:text="${pedido.direccion}"></textarea>
+                </div>
+
+                <div class="campo campo-completo">
+                    <label for="referencia">Referencia (opcional)</label>
+
+                    <textarea id="referencia"
+                              name="referencia"
+                              maxlength="250"
+                              placeholder="Cerca de un parque, tienda, etc."
+                              th:text="${pedido.referencia}"></textarea>
+                </div>
+
+            </div>
+
+            <button type="submit" class="btn-confirmar">
+                Confirmar pedido
+            </button>
+
+        </form>
+
+    </main>
+
+    <script>
+        const provincias = {
+            "Azuay": [
+                "Camilo Ponce Enríquez", "Chordeleg", "Cuenca",
+                "El Pan", "Girón", "Guachapala", "Gualaceo",
+                "Nabón", "Oña", "Paute", "Pucará",
+                "San Fernando", "Santa Isabel", "Sevilla de Oro", "Sígsig"
+            ],
+
+            "Bolívar": [
+                "Caluma", "Chillanes", "Chimbo", "Echeandía",
+                "Guaranda", "Las Naves", "San Miguel"
+            ],
+
+            "Cañar": [
+                "Azogues", "Biblián", "Cañar", "Déleg",
+                "El Tambo", "La Troncal", "Suscal"
+            ],
+
+            "Carchi": [
+                "Bolívar", "Espejo", "Mira", "Montúfar",
+                "San Pedro de Huaca", "Tulcán"
+            ],
+
+            "Chimborazo": [
+                "Alausí", "Chambo", "Chunchi", "Colta",
+                "Cumandá", "Guamote", "Guano", "Pallatanga",
+                "Penipe", "Riobamba"
+            ],
+
+            "Cotopaxi": [
+                "La Maná", "Latacunga", "Pangua", "Pujilí",
+                "Salcedo", "Saquisilí", "Sigchos"
+            ],
+
+            "El Oro": [
+                "Arenillas", "Atahualpa", "Balsas", "Chilla",
+                "El Guabo", "Huaquillas", "Las Lajas",
+                "Machala", "Marcabelí", "Pasaje", "Piñas",
+                "Portovelo", "Santa Rosa", "Zaruma"
+            ],
+
+            "Esmeraldas": [
+                "Atacames", "Eloy Alfaro", "Esmeraldas",
+                "Muisne", "Quinindé", "Rioverde", "San Lorenzo"
+            ],
+
+            "Guayas": [
+                "Alfredo Baquerizo Moreno", "Balao", "Balzar",
+                "Colimes", "Coronel Marcelino Maridueña",
+                "Daule", "Durán", "El Empalme", "El Triunfo",
+                "General Antonio Elizalde", "Guayaquil",
+                "Isidro Ayora", "Lomas de Sargentillo",
+                "Milagro", "Naranjal", "Naranjito", "Nobol",
+                "Palestina", "Pedro Carbo", "Playas",
+                "Samborondón", "San Jacinto de Yaguachi",
+                "Santa Lucía", "Simón Bolívar", "Salitre"
+            ],
+
+            "Imbabura": [
+                "Antonio Ante", "Cotacachi", "Ibarra",
+                "Otavalo", "Pimampiro", "San Miguel de Urcuquí"
+            ],
+
+            "Loja": [
+                "Calvas", "Catamayo", "Celica", "Chaguarpamba",
+                "Espíndola", "Gonzanamá", "Loja", "Macará",
+                "Olmedo", "Paltas", "Pindal", "Puyango",
+                "Quilanga", "Saraguro", "Sozoranga", "Zapotillo"
+            ],
+
+            "Los Ríos": [
+                "Baba", "Babahoyo", "Buena Fe", "Mocache",
+                "Montalvo", "Palenque", "Puebloviejo",
+                "Quevedo", "Quinsaloma", "Urdaneta",
+                "Valencia", "Ventanas", "Vinces"
+            ],
+
+            "Manabí": [
+                "24 de Mayo", "Bolívar", "Chone", "El Carmen",
+                "Flavio Alfaro", "Jama", "Jaramijó", "Jipijapa",
+                "Junín", "Manta", "Montecristi", "Olmedo",
+                "Paján", "Pedernales", "Pichincha", "Portoviejo",
+                "Puerto López", "Rocafuerte", "San Vicente",
+                "Santa Ana", "Sucre", "Tosagua"
+            ],
+
+            "Morona Santiago": [
+                "Gualaquiza", "Huamboya", "Limón Indanza",
+                "Logroño", "Morona", "Pablo Sexto",
+                "Palora", "San Juan Bosco", "Santiago",
+                "Sucúa", "Taisha", "Tiwintza"
+            ],
+
+            "Napo": [
+                "Archidona", "Carlos Julio Arosemena Tola",
+                "El Chaco", "Quijos", "Tena"
+            ],
+
+            "Orellana": [
+                "Aguarico", "La Joya de los Sachas",
+                "Loreto", "Francisco de Orellana"
+            ],
+
+            "Pastaza": [
+                "Arajuno", "Mera", "Pastaza", "Santa Clara"
+            ],
+
+            "Pichincha": [
+                "Cayambe", "Mejía", "Pedro Moncayo",
+                "Pedro Vicente Maldonado", "Puerto Quito",
+                "Quito", "Rumiñahui", "San Miguel de los Bancos"
+            ],
+
+            "Santa Elena": [
+                "La Libertad", "Salinas", "Santa Elena"
+            ],
+
+            "Santo Domingo de los Tsáchilas": [
+                "Santo Domingo"
+            ],
+
+            "Sucumbíos": [
+                "Cascales", "Cuyabeno", "Gonzalo Pizarro",
+                "Lago Agrio", "Putumayo", "Shushufindi",
+                "Sucumbíos"
+            ],
+
+            "Tungurahua": [
+                "Ambato", "Baños de Agua Santa", "Cevallos",
+                "Mocha", "Patate", "Pelileo", "Píllaro",
+                "Quero", "Tisaleo"
+            ],
+
+            "Zamora Chinchipe": [
+                "Centinela del Cóndor", "Chinchipe", "El Pangui",
+                "Nangaritza", "Palanda", "Paquisha",
+                "Yacuambi", "Yantzaza", "Zamora"
+            ],
+
+            "Galápagos": [
+                "Isabela", "San Cristóbal", "Santa Cruz"
+            ]
+        };
+
+        const selectProvincia = document.getElementById("provincia");
+        const selectCiudad = document.getElementById("ciudad");
+
+        const tipoEnvioInput = document.getElementById("tipoEnvio");
+        const codigoCuponInput = document.getElementById("codigoCupon");
+
+        function actualizarDatosCompra() {
+
+            const tipoGuardado =
+                localStorage.getItem("cristinaTipoEnvio");
+
+            tipoEnvioInput.value =
+                tipoGuardado === "EXPRESS" ? "EXPRESS" : "NORMAL";
+
+            const codigo =
+                localStorage.getItem("cristinaCupon") || "";
+
+            codigoCuponInput.value = codigo.trim().toUpperCase();
+
+            const resumen = document.getElementById("resumenCupon");
+            const codigoResumen = document.getElementById("codigoCuponResumen");
+
+            if (codigoCuponInput.value) {
+                resumen.hidden = false;
+                codigoResumen.textContent = codigoCuponInput.value;
+            } else {
+                resumen.hidden = true;
+            }
+        }
+
+        function cargarProvincias() {
+
+            Object.keys(provincias)
+                .sort((a, b) => a.localeCompare(b, "es"))
+                .forEach(provincia => {
+
+                    const opcion = document.createElement("option");
+
+                    opcion.value = provincia;
+                    opcion.textContent = provincia;
+
+                    selectProvincia.appendChild(opcion);
+                });
+        }
+
+        function cargarCantones(provincia, cantonSeleccionado = "") {
+
+            selectCiudad.innerHTML = "";
+
+            const opcionInicial = document.createElement("option");
+
+            opcionInicial.value = "";
+            opcionInicial.textContent = provincia
+                ? "Selecciona una ciudad o cantón"
+                : "Primero selecciona una provincia";
+
+            selectCiudad.appendChild(opcionInicial);
+
+            const cantones = provincias[provincia];
+
+            if (!cantones) {
+                selectCiudad.disabled = true;
+                return;
+            }
+
+            [...cantones]
+                .sort((a, b) => a.localeCompare(b, "es"))
+                .forEach(canton => {
+
+                    const opcion = document.createElement("option");
+
+                    opcion.value = canton;
+                    opcion.textContent = canton;
+
+                    selectCiudad.appendChild(opcion);
+                });
+
+            selectCiudad.disabled = false;
+
+            if (cantonSeleccionado &&
+                cantones.includes(cantonSeleccionado)) {
+
+                selectCiudad.value = cantonSeleccionado;
+            }
+        }
+
+        selectProvincia.addEventListener("change", function() {
+            cargarCantones(this.value);
+        });
+
+        cargarProvincias();
+
+        const provinciaAnterior = selectProvincia.dataset.seleccionada;
+        const ciudadAnterior = selectCiudad.dataset.seleccionada;
+
+        if (provinciaAnterior && provincias[provinciaAnterior]) {
+            selectProvincia.value = provinciaAnterior;
+            cargarCantones(provinciaAnterior, ciudadAnterior);
+        }
+
+        actualizarDatosCompra();
+
+        document.getElementById("formCheckout")
+            .addEventListener("submit", function(event) {
+
+                let carrito = [];
+
+                try {
+                    carrito = JSON.parse(
+                        localStorage.getItem("cristinaCarrito")
+                    ) || [];
+
+                } catch (error) {
+                    carrito = [];
+                }
+
+                if (!Array.isArray(carrito) || carrito.length === 0) {
+
+                    event.preventDefault();
+
+                    alert("Tu carrito está vacío.");
+
+                    return;
+                }
+
+                document.getElementById("carritoJson").value =
+                    JSON.stringify(carrito.map(producto => ({
+                        id: producto.id,
+                        cantidad: producto.cantidad
+                    })));
+
+                actualizarDatosCompra();
+            });
+    </script>
+
+</body>
+</html>

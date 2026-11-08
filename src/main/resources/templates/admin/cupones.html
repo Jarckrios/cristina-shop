@@ -1,0 +1,259 @@
+
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Administrar cupones | Cristina Shop</title>
+
+    <link rel="stylesheet" th:href="@{/css/estilos.css}">
+
+    <style>
+        .admin-cupones {
+            max-width: 1150px;
+            margin: 35px auto;
+            padding: 20px;
+        }
+
+        .encabezado-cupones {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            flex-wrap: wrap;
+            margin-bottom: 25px;
+        }
+
+        .btn-nuevo {
+            background: #ff9900;
+            color: #172337;
+            padding: 12px 18px;
+            border-radius: 7px;
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        .tabla-contenedor {
+            overflow-x: auto;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 3px 15px #00000012;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 850px;
+        }
+
+        th, td {
+            padding: 15px;
+            text-align: left;
+            border-bottom: 1px solid #eee;
+        }
+
+        th {
+            background: #172337;
+            color: white;
+        }
+
+        .codigo {
+            font-weight: bold;
+            color: #e68a00;
+        }
+
+        .estado {
+            padding: 6px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .activo {
+            background: #e5f6e9;
+            color: #16813b;
+        }
+
+        .inactivo {
+            background: #fde8e8;
+            color: #c62828;
+        }
+
+        .acciones-cupon {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .acciones-cupon a,
+        .acciones-cupon button {
+            padding: 8px 10px;
+            border: none;
+            border-radius: 6px;
+            text-decoration: none;
+            cursor: pointer;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .editar {
+            background: #e8f0fe;
+            color: #174ea6;
+        }
+
+        .estado-btn {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .eliminar {
+            background: #fde8e8;
+            color: #c62828;
+        }
+
+        .mensaje {
+            background: #e5f6e9;
+            color: #16813b;
+            padding: 13px;
+            border-radius: 7px;
+            margin-bottom: 20px;
+        }
+
+        .vacio {
+            padding: 35px;
+            text-align: center;
+            color: #777;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="barra-superior">
+    Panel administrativo | Cristina Shop
+</div>
+
+<header class="encabezado">
+    <a th:href="@{/}" class="logo">
+        CRISTINA <span>SHOP</span>
+    </a>
+
+    <div class="acciones">
+        <a th:href="@{/}">Volver a la tienda</a>
+    </div>
+</header>
+
+<main class="admin-cupones">
+
+    <div class="encabezado-cupones">
+        <div>
+            <h1>🎟️ Administración de cupones</h1>
+            <p>Gestiona los descuentos y promociones de tu tienda.</p>
+        </div>
+
+        <a th:href="@{/admin/cupones/nuevo}" class="btn-nuevo">
+            + Crear cupón
+        </a>
+    </div>
+
+    <div class="mensaje" th:if="${param.guardado}">
+        El cupón se guardó correctamente.
+    </div>
+
+    <div class="tabla-contenedor">
+
+        <table th:if="${!#lists.isEmpty(cupones)}">
+
+            <thead>
+            <tr>
+                <th>Código</th>
+                <th>Descuento</th>
+                <th>Vigencia</th>
+                <th>Usos</th>
+                <th>Estado</th>
+                <th>Acciones</th>
+            </tr>
+            </thead>
+
+            <tbody>
+
+            <tr th:each="cupon : ${cupones}">
+
+                <td class="codigo"
+                    th:text="${cupon.codigo}">
+                </td>
+
+                <td>
+                    <strong th:text="${cupon.porcentajeDescuento + '%'}"></strong>
+                </td>
+
+                <td>
+                    <span th:text="${cupon.fechaInicio}"></span>
+                    <br>
+                    <small>hasta</small>
+                    <br>
+                    <span th:text="${cupon.fechaVencimiento}"></span>
+                </td>
+
+                <td>
+                    <span th:text="${cupon.usosActuales}"></span>
+                    /
+                    <span th:text="${cupon.usosMaximos}"></span>
+                </td>
+
+                <td>
+                    <span class="estado"
+                          th:classappend="${cupon.activo} ? ' activo' : ' inactivo'"
+                          th:text="${cupon.activo} ? 'Activo' : 'Inactivo'">
+                    </span>
+                </td>
+
+                <td>
+                    <div class="acciones-cupon">
+
+                        <a th:href="@{/admin/cupones/editar/{id}(id=${cupon.id})}"
+                           class="editar">
+                            Editar
+                        </a>
+
+                        <form th:action="@{/admin/cupones/cambiar-estado/{id}(id=${cupon.id})}"
+                              method="post">
+
+                            <button type="submit" class="estado-btn"
+                                    th:text="${cupon.activo} ? 'Desactivar' : 'Activar'">
+                            </button>
+
+                        </form>
+
+                        <form th:action="@{/admin/cupones/eliminar/{id}(id=${cupon.id})}"
+                              method="post"
+                              onsubmit="return confirm('¿Seguro que deseas eliminar este cupón?')">
+
+                            <button type="submit" class="eliminar">
+                                Eliminar
+                            </button>
+
+                        </form>
+
+                    </div>
+                </td>
+
+            </tr>
+
+            </tbody>
+
+        </table>
+
+        <div class="vacio" th:if="${#lists.isEmpty(cupones)}">
+            <h3>No hay cupones registrados</h3>
+            <p>Crea tu primer cupón para comenzar a ofrecer descuentos.</p>
+        </div>
+
+    </div>
+
+</main>
+
+</body>
+</html>

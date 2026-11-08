@@ -1,0 +1,277 @@
+
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Mi cuenta | Cristina Shop</title>
+
+    <link rel="stylesheet" th:href="@{/css/estilos.css}">
+
+    <style>
+        .cuenta-container {
+            max-width: 850px;
+            margin: 35px auto;
+            padding: 20px;
+        }
+
+        .cuenta-card {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 4px 18px #00000012;
+            margin-bottom: 22px;
+        }
+
+        .cuenta-card h2 {
+            margin-top: 0;
+            color: #172337;
+        }
+
+        .cuenta-card label {
+            display: block;
+            margin-top: 14px;
+            font-weight: 600;
+        }
+
+        .cuenta-card input {
+            width: 100%;
+            box-sizing: border-box;
+            padding: 12px;
+            border: 1px solid #ccc;
+            border-radius: 7px;
+            margin-top: 6px;
+        }
+
+        .cuenta-card input:focus {
+            outline: none;
+            border-color: #ff9900;
+        }
+
+        .cuenta-card button {
+            background: #ff9900;
+            border: none;
+            padding: 13px 20px;
+            border-radius: 7px;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 18px;
+        }
+
+        .mensaje-exito {
+            color: #218838;
+            background: #eaf7ed;
+            padding: 12px;
+            border-radius: 7px;
+        }
+
+        .mensaje-error {
+            color: #c62828;
+            background: #ffebee;
+            padding: 12px;
+            border-radius: 7px;
+        }
+
+        .dato-cuenta {
+            padding: 12px 0;
+            border-bottom: 1px solid #eee;
+        }
+
+        .acciones {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .enlace {
+            color: #1768ac;
+            text-decoration: none;
+        }
+
+        @media(max-width: 600px) {
+            .cuenta-container {
+                margin: 15px auto;
+                padding: 12px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="cuenta-container">
+
+    <h1>Mi cuenta</h1>
+    <p>Bienvenido a tu espacio personal de Cristina Shop.</p>
+
+    <p class="mensaje-exito"
+       th:if="${exito}"
+       th:text="${exito}"></p>
+
+    <p class="mensaje-error"
+       th:if="${error}"
+       th:text="${error}"></p>
+
+    <p class="mensaje-exito"
+       th:if="${exitoPassword}"
+       th:text="${exitoPassword}"></p>
+
+    <p class="mensaje-error"
+       th:if="${errorPassword}"
+       th:text="${errorPassword}"></p>
+
+    <!-- INFORMACIÓN DE LA CUENTA -->
+    <section class="cuenta-card">
+
+        <h2>Información de mi cuenta</h2>
+
+        <div class="dato-cuenta">
+            <strong>Correo electrónico:</strong>
+            <span th:text="${usuario.email}"></span>
+        </div>
+
+        <div class="dato-cuenta">
+            <strong>Cédula:</strong>
+            <span th:text="'********' + ${usuario.cedula.substring(6)}"></span>
+        </div>
+
+        <div class="dato-cuenta">
+            <strong>Tipo de cuenta:</strong>
+            <span th:text="${usuario.rol}"></span>
+        </div>
+
+    </section>
+
+    <!-- EDITAR PERFIL -->
+    <section class="cuenta-card">
+
+        <h2>Editar mis datos</h2>
+
+        <form th:action="@{/mi-cuenta/actualizar}" method="post">
+
+            <input type="hidden"
+                   th:name="${_csrf.parameterName}"
+                   th:value="${_csrf.token}">
+
+            <label for="nombres">Nombres</label>
+            <input type="text"
+                   id="nombres"
+                   name="nombres"
+                   th:value="${usuario.nombres}"
+                   maxlength="80"
+                   required>
+
+            <label for="apellidos">Apellidos</label>
+            <input type="text"
+                   id="apellidos"
+                   name="apellidos"
+                   th:value="${usuario.apellidos}"
+                   maxlength="80"
+                   required>
+
+            <label for="telefono">Teléfono</label>
+            <input type="tel"
+                   id="telefono"
+                   name="telefono"
+                   th:value="${usuario.telefono}"
+                   maxlength="10"
+                   inputmode="numeric"
+                   required>
+
+            <button type="submit">Guardar cambios</button>
+
+        </form>
+
+    </section>
+
+    <!-- CAMBIAR CONTRASEÑA -->
+    <section class="cuenta-card">
+
+        <h2>Cambiar contraseña</h2>
+
+        <form th:action="@{/mi-cuenta/cambiar-password}"
+              method="post">
+
+            <input type="hidden"
+                   th:name="${_csrf.parameterName}"
+                   th:value="${_csrf.token}">
+
+            <label for="passwordActual">Contraseña actual</label>
+            <input type="password"
+                   id="passwordActual"
+                   name="passwordActual"
+                   autocomplete="current-password"
+                   required>
+
+            <label for="passwordNueva">Nueva contraseña</label>
+            <input type="password"
+                   id="passwordNueva"
+                   name="passwordNueva"
+                   minlength="8"
+                   autocomplete="new-password"
+                   required>
+
+            <label for="confirmarPassword">Confirmar nueva contraseña</label>
+            <input type="password"
+                   id="confirmarPassword"
+                   name="confirmarPassword"
+                   minlength="8"
+                   autocomplete="new-password"
+                   required>
+
+            <button type="submit">Cambiar contraseña</button>
+
+        </form>
+
+    </section>
+
+    <div class="acciones">
+        <a class="enlace" th:href="@{/}">Volver a la tienda</a>
+
+        <form th:action="@{/logout}" method="post">
+            <input type="hidden"
+                   th:name="${_csrf.parameterName}"
+                   th:value="${_csrf.token}">
+
+            <button type="submit">Cerrar sesión</button>
+        </form>
+    </div>
+
+</div>
+
+<script>
+    // Restringir nombres y apellidos a letras y espacios
+    ["nombres", "apellidos"].forEach(id => {
+        const campo = document.getElementById(id);
+
+        campo.addEventListener("input", () => {
+            campo.value = campo.value.replace(/[^\p{L}\s]/gu, "");
+        });
+    });
+
+    // Teléfono: solo números
+    const telefono = document.getElementById("telefono");
+
+    telefono.addEventListener("input", () => {
+        telefono.value = telefono.value.replace(/\D/g, "").slice(0, 10);
+    });
+
+    // Comprobar coincidencia de contraseñas
+    document.querySelector(
+        'form[action$="/cambiar-password"]'
+    ).addEventListener("submit", function(event) {
+
+        const nueva = document.getElementById("passwordNueva").value;
+        const confirmar = document.getElementById("confirmarPassword").value;
+
+        if (nueva !== confirmar) {
+            event.preventDefault();
+            alert("Las contraseñas nuevas no coinciden.");
+        }
+    });
+</script>
+
+</body>
+</html>

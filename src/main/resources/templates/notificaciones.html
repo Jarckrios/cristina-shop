@@ -1,0 +1,252 @@
+
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Mis notificaciones | Cristina Shop</title>
+
+    <link rel="stylesheet" th:href="@{/css/estilos.css}">
+
+    <style>
+        .notificaciones-container {
+            max-width: 900px;
+            margin: 40px auto;
+            padding: 20px;
+        }
+
+        .cabecera-notificaciones {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .contador {
+            background: #fce7f3;
+            color: #be185d;
+            padding: 8px 14px;
+            border-radius: 20px;
+            font-weight: bold;
+            font-size: 13px;
+        }
+
+        .notificacion {
+            display: flex;
+            gap: 15px;
+            padding: 20px;
+            background: white;
+            border: 1px solid #eee;
+            border-radius: 12px;
+            margin-bottom: 15px;
+            box-shadow: 0 2px 8px rgba(0,0,0,.04);
+        }
+
+        .notificacion.no-leida {
+            border-left: 5px solid #e91e63;
+            background: #fffafd;
+        }
+
+        .icono {
+            width: 45px;
+            height: 45px;
+            min-width: 45px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            border-radius: 50%;
+            background: #fce7f3;
+            font-size: 21px;
+        }
+
+        .contenido {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .contenido h3 {
+            margin: 0 0 8px;
+            font-size: 16px;
+        }
+
+        .contenido p {
+            color: #666;
+            font-size: 14px;
+            margin: 5px 0;
+            overflow-wrap: anywhere;
+        }
+
+        .fecha {
+            color: #999 !important;
+            font-size: 12px !important;
+        }
+
+        .acciones {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-top: 12px;
+        }
+
+        .boton {
+            display: inline-block;
+            border: none;
+            padding: 9px 14px;
+            border-radius: 7px;
+            background: #e91e63;
+            color: white;
+            text-decoration: none;
+            cursor: pointer;
+            font-size: 13px;
+        }
+
+        .boton:hover {
+            background: #c2185b;
+        }
+
+        .boton-secundario {
+            background: #444;
+        }
+
+        .boton-secundario:hover {
+            background: #222;
+        }
+
+        .vacio {
+            text-align: center;
+            background: white;
+            padding: 45px 20px;
+            border-radius: 12px;
+            border: 1px solid #eee;
+        }
+
+        .vacio .emoji {
+            font-size: 45px;
+        }
+
+        .alerta {
+            padding: 12px;
+            background: #d1fae5;
+            color: #047857;
+            border-radius: 8px;
+            margin-bottom: 15px;
+        }
+
+        @media(max-width: 600px) {
+            .notificaciones-container {
+                padding: 12px;
+            }
+
+            .notificacion {
+                padding: 14px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="notificaciones-container">
+
+    <div class="cabecera-notificaciones">
+        <div>
+            <h1>🔔 Mis notificaciones</h1>
+            <p>Entérate de las novedades de tus pedidos.</p>
+        </div>
+
+        <span class="contador"
+              th:text="${noLeidas + ' sin leer'}">
+        </span>
+    </div>
+
+    <div class="alerta"
+         th:if="${exito != null}"
+         th:text="${exito}">
+    </div>
+
+    <div th:if="${!notificaciones.isEmpty()}">
+
+        <form th:action="@{/notificaciones/leer-todas}"
+              method="post"
+              th:if="${noLeidas > 0}">
+
+            <input type="hidden"
+                   th:name="${_csrf.parameterName}"
+                   th:value="${_csrf.token}">
+
+            <button type="submit" class="boton boton-secundario">
+                Marcar todas como leídas
+            </button>
+        </form>
+
+        <div th:each="notificacion : ${notificaciones}"
+             class="notificacion"
+             th:classappend="${!notificacion.leida ? ' no-leida' : ''}">
+
+            <div class="icono">
+                <span th:if="${notificacion.tipo == 'PEDIDO_ESTADO'}">📦</span>
+                <span th:if="${notificacion.tipo == 'ENVIO'}">🚚</span>
+                <span th:if="${notificacion.tipo != 'PEDIDO_ESTADO' and notificacion.tipo != 'ENVIO'}">🔔</span>
+            </div>
+
+            <div class="contenido">
+
+                <h3 th:text="${notificacion.titulo}"></h3>
+
+                <p th:text="${notificacion.mensaje}"></p>
+
+                <p class="fecha"
+                   th:text="${#temporals.format(notificacion.fecha, 'dd/MM/yyyy HH:mm')}">
+                </p>
+
+                <div class="acciones">
+
+                    <form th:if="${!notificacion.leida}"
+                          th:action="@{/notificaciones/{id}/leer(id=${notificacion.id})}"
+                          method="post">
+
+                        <input type="hidden"
+                               th:name="${_csrf.parameterName}"
+                               th:value="${_csrf.token}">
+
+                        <button type="submit" class="boton">
+                            Marcar como leída
+                        </button>
+                    </form>
+
+                    <span th:if="${notificacion.leida}"
+                          style="color:#059669;font-size:13px;">
+                        ✓ Leída
+                    </span>
+
+                    <a th:if="${notificacion.pedido != null}"
+                       th:href="@{/mis-pedidos/{id}(id=${notificacion.pedido.id})}"
+                       class="boton boton-secundario">
+                        Ver pedido
+                    </a>
+
+                </div>
+
+            </div>
+        </div>
+
+    </div>
+
+    <div class="vacio" th:if="${notificaciones.isEmpty()}">
+        <div class="emoji">🔔</div>
+        <h2>No tienes notificaciones</h2>
+        <p>Cuando haya novedades sobre tus pedidos, aparecerán aquí.</p>
+    </div>
+
+    <a th:href="@{/}" class="boton">
+        Volver a la tienda
+    </a>
+
+</div>
+
+</body>
+</html>

@@ -1,0 +1,351 @@
+
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Estadísticas | CRISTINA SHOP</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 25px;
+            font-family: Arial, sans-serif;
+            background: #f5f6fa;
+            color: #333;
+        }
+
+        .contenedor {
+            max-width: 1250px;
+            margin: auto;
+        }
+
+        .encabezado {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .encabezado h1 {
+            margin: 0;
+            color: #222;
+        }
+
+        .encabezado p {
+            color: #777;
+            margin-bottom: 0;
+        }
+
+        .btn-volver {
+            padding: 11px 18px;
+            background: #333;
+            color: white;
+            text-decoration: none;
+            border-radius: 7px;
+        }
+
+        .estadisticas-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+            gap: 18px;
+            margin-bottom: 30px;
+        }
+
+        .tarjeta {
+            background: white;
+            padding: 23px;
+            border-radius: 12px;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.05);
+            border-left: 5px solid #6c63ff;
+        }
+
+        .tarjeta h3 {
+            margin: 0 0 12px;
+            color: #777;
+            font-size: 14px;
+            font-weight: normal;
+        }
+
+        .tarjeta .numero {
+            font-size: 27px;
+            font-weight: bold;
+            color: #222;
+        }
+
+        .tarjeta.ventas {
+            border-left-color: #16a085;
+        }
+
+        .tarjeta.pendientes {
+            border-left-color: #f39c12;
+        }
+
+        .tarjeta.entregados {
+            border-left-color: #3498db;
+        }
+
+        .tarjeta.productos {
+            border-left-color: #9b59b6;
+        }
+
+        .panel {
+            background: white;
+            padding: 23px;
+            border-radius: 12px;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.05);
+            margin-bottom: 25px;
+            overflow-x: auto;
+        }
+
+        .panel h2 {
+            margin-top: 0;
+            margin-bottom: 20px;
+            font-size: 19px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 550px;
+        }
+
+        th, td {
+            padding: 14px 12px;
+            border-bottom: 1px solid #eee;
+            text-align: left;
+        }
+
+        th {
+            background: #f8f8fc;
+            color: #555;
+            font-size: 13px;
+        }
+
+        td {
+            font-size: 14px;
+        }
+
+        .estado {
+            display: inline-block;
+            padding: 6px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+            background: #eee;
+        }
+
+        .estado-pendiente {
+            color: #a66a00;
+            background: #fff3cd;
+        }
+
+        .estado-confirmado {
+            color: #1769aa;
+            background: #dceeff;
+        }
+
+        .estado-enviado {
+            color: #6741a5;
+            background: #eee4ff;
+        }
+
+        .estado-entregado {
+            color: #18794e;
+            background: #d9f5e7;
+        }
+
+        .estado-cancelado {
+            color: #b42318;
+            background: #fee4e2;
+        }
+
+        .vacio {
+            padding: 25px;
+            text-align: center;
+            color: #888;
+        }
+
+        .fecha {
+            white-space: nowrap;
+        }
+
+        @media (max-width: 600px) {
+            body {
+                padding: 14px;
+            }
+
+            .encabezado h1 {
+                font-size: 23px;
+            }
+
+            .tarjeta .numero {
+                font-size: 23px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="contenedor">
+
+    <!-- ENCABEZADO -->
+    <header class="encabezado">
+
+        <div>
+            <h1>📊 Estadísticas</h1>
+            <p>Resumen general de CRISTINA SHOP</p>
+        </div>
+
+        <a th:href="@{/admin/productos}" class="btn-volver">
+            ← Volver al panel
+        </a>
+
+    </header>
+
+    <!-- TARJETAS -->
+    <section class="estadisticas-grid">
+
+        <article class="tarjeta ventas">
+            <h3>💰 Ventas totales</h3>
+            <div class="numero">
+                $<span th:text="${#numbers.formatDecimal(ventasTotales, 1, 2)}">0.00</span>
+            </div>
+        </article>
+
+        <article class="tarjeta">
+            <h3>📦 Total de pedidos</h3>
+            <div class="numero" th:text="${totalPedidos}">0</div>
+        </article>
+
+        <article class="tarjeta pendientes">
+            <h3>⏳ Pedidos pendientes</h3>
+            <div class="numero" th:text="${pedidosPendientes}">0</div>
+        </article>
+
+        <article class="tarjeta entregados">
+            <h3>✅ Pedidos entregados</h3>
+            <div class="numero" th:text="${pedidosEntregados}">0</div>
+        </article>
+
+        <article class="tarjeta productos">
+            <h3>🛍️ Unidades vendidas</h3>
+            <div class="numero" th:text="${totalProductosVendidos}">0</div>
+        </article>
+
+    </section>
+
+    <!-- PRODUCTOS MÁS VENDIDOS -->
+    <section class="panel">
+
+        <h2>🏆 Productos más vendidos</h2>
+
+        <table th:if="${!#lists.isEmpty(productosMasVendidos)}">
+
+            <thead>
+            <tr>
+                <th>Posición</th>
+                <th>Producto</th>
+                <th>Unidades vendidas</th>
+            </tr>
+            </thead>
+
+            <tbody>
+            <tr th:each="producto, iteracion : ${productosMasVendidos}">
+
+                <td th:text="${iteracion.count}">1</td>
+
+                <td th:text="${producto.nombre}">
+                    Producto
+                </td>
+
+                <td th:text="${producto.cantidad}">
+                    0
+                </td>
+
+            </tr>
+            </tbody>
+
+        </table>
+
+        <p class="vacio"
+           th:if="${#lists.isEmpty(productosMasVendidos)}">
+            Todavía no hay productos vendidos.
+        </p>
+
+    </section>
+
+    <!-- PEDIDOS RECIENTES -->
+    <section class="panel">
+
+        <h2>🧾 Pedidos recientes</h2>
+
+        <table th:if="${!#lists.isEmpty(pedidosRecientes)}">
+
+            <thead>
+            <tr>
+                <th>N.º pedido</th>
+                <th>Cliente</th>
+                <th>Fecha</th>
+                <th>Total</th>
+                <th>Estado</th>
+            </tr>
+            </thead>
+
+            <tbody>
+
+            <tr th:each="pedido : ${pedidosRecientes}">
+
+                <td th:text="${'#' + pedido.id}">
+                    #1
+                </td>
+
+                <td th:text="${pedido.nombres + ' ' + pedido.apellidos}">
+                    Cliente
+                </td>
+
+                <td class="fecha"
+                    th:text="${pedido.fechaPedido}">
+                    Fecha
+                </td>
+
+                <td>
+                    $<span th:text="${#numbers.formatDecimal(pedido.total, 1, 2)}">
+                        0.00
+                    </span>
+                </td>
+
+                <td>
+                    <span class="estado"
+                          th:text="${pedido.estado}"
+                          th:classappend="${'estado-' + #strings.toLowerCase(pedido.estado)}">
+                        PENDIENTE
+                    </span>
+                </td>
+
+            </tr>
+
+            </tbody>
+
+        </table>
+
+        <p class="vacio"
+           th:if="${#lists.isEmpty(pedidosRecientes)}">
+            Todavía no existen pedidos registrados.
+        </p>
+
+    </section>
+
+</div>
+
+</body>
+</html>

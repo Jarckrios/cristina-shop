@@ -1,0 +1,310 @@
+
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Detalle del pedido | Cristina Shop</title>
+
+    <link rel="stylesheet" th:href="@{/css/estilos.css}">
+
+    <style>
+        .contenedor {
+            max-width: 950px;
+            margin: 40px auto;
+            padding: 20px;
+        }
+
+        .detalle-card {
+            background: white;
+            padding: 25px;
+            border-radius: 14px;
+            border: 1px solid #eee;
+            box-shadow: 0 3px 12px rgba(0,0,0,.05);
+            margin-top: 25px;
+        }
+
+        .cabecera {
+            display: flex;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 15px;
+            border-bottom: 1px solid #eee;
+            padding-bottom: 18px;
+        }
+
+        .cabecera h1 { margin: 0; }
+
+        .estado {
+            display: inline-block;
+            padding: 8px 15px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: bold;
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .pendiente { background: #fff3cd; color: #856404; }
+        .confirmado { background: #dbeafe; color: #1d4ed8; }
+        .enviado { background: #e0e7ff; color: #4338ca; }
+        .entregado { background: #d1fae5; color: #047857; }
+        .cancelado { background: #fee2e2; color: #b91c1c; }
+
+        .seccion { margin-top: 25px; }
+
+        .seccion h3 {
+            border-bottom: 1px solid #eee;
+            padding-bottom: 10px;
+        }
+
+        .producto {
+            display: flex;
+            justify-content: space-between;
+            gap: 15px;
+            padding: 15px 0;
+            border-bottom: 1px solid #f1f1f1;
+        }
+
+        .info {
+            color: #666;
+            font-size: 14px;
+            margin: 8px 0;
+        }
+
+        .direccion {
+            background: #f8f8f8;
+            padding: 16px;
+            border-radius: 10px;
+        }
+
+        .envio-card {
+            background: #f5f7ff;
+            border: 1px solid #dce3ff;
+            padding: 18px;
+            border-radius: 12px;
+        }
+
+        .envio-card p {
+            margin: 10px 0;
+            color: #444;
+            font-size: 14px;
+            overflow-wrap: anywhere;
+        }
+
+        .guia {
+            display: inline-block;
+            background: #e0e7ff;
+            color: #3730a3;
+            font-weight: bold;
+            padding: 7px 12px;
+            border-radius: 7px;
+        }
+
+        .sin-envio {
+            background: #fff8e7;
+            border: 1px solid #f5dfad;
+            padding: 16px;
+            border-radius: 10px;
+            color: #795b16;
+            font-size: 14px;
+        }
+
+        .total {
+            text-align: right;
+            font-size: 23px;
+            font-weight: bold;
+            color: #e91e63;
+            margin-top: 25px;
+        }
+
+        .boton {
+            display: inline-block;
+            padding: 12px 22px;
+            margin-top: 20px;
+            background: #e91e63;
+            color: white;
+            text-decoration: none;
+            border-radius: 7px;
+        }
+
+        .boton:hover { background: #c2185b; }
+
+        @media(max-width: 600px) {
+            .contenedor { padding: 12px; }
+            .detalle-card { padding: 17px; }
+            .producto { font-size: 14px; }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="contenedor">
+
+    <div class="cabecera">
+        <div>
+            <h1>Detalle del pedido</h1>
+
+            <p class="info">
+                Número de pedido:
+                <strong th:text="'#' + ${pedido.id}"></strong>
+            </p>
+
+            <p class="info">
+                Fecha:
+                <span th:text="${#temporals.format(pedido.fechaPedido, 'dd/MM/yyyy HH:mm')}"></span>
+            </p>
+        </div>
+
+        <div>
+            <span class="estado"
+                  th:text="${pedido.estado}"
+                  th:classappend="${pedido.estado == 'PENDIENTE' ? ' pendiente' :
+                                   pedido.estado == 'CONFIRMADO' ? ' confirmado' :
+                                   pedido.estado == 'ENVIADO' ? ' enviado' :
+                                   pedido.estado == 'ENTREGADO' ? ' entregado' :
+                                   pedido.estado == 'CANCELADO' ? ' cancelado' : ''}">
+            </span>
+        </div>
+    </div>
+
+    <div class="detalle-card">
+
+        <!-- PRODUCTOS -->
+        <div class="seccion">
+            <h3>Productos de tu compra</h3>
+
+            <div th:each="detalle : ${pedido.detalles}" class="producto">
+                <div>
+                    <strong th:text="${detalle.nombreProducto}"></strong>
+
+                    <p class="info"
+                       th:text="'Cantidad: ' + ${detalle.cantidad}">
+                    </p>
+
+                    <p class="info"
+                       th:text="'Precio unitario: $' + ${#numbers.formatDecimal(detalle.precioUnitario, 1, 2)}">
+                    </p>
+                </div>
+
+                <strong th:text="'$' + ${#numbers.formatDecimal(detalle.subtotal, 1, 2)}"></strong>
+            </div>
+        </div>
+
+        <!-- INFORMACIÓN DE ENTREGA -->
+        <div class="seccion">
+            <h3>Información de entrega</h3>
+
+            <div class="direccion">
+                <p class="info">
+                    <strong>Destinatario:</strong>
+                    <span th:text="${pedido.nombres + ' ' + pedido.apellidos}"></span>
+                </p>
+
+                <p class="info">
+                    <strong>Teléfono:</strong>
+                    <span th:text="${pedido.telefono}"></span>
+                </p>
+
+                <p class="info">
+                    <strong>Correo:</strong>
+                    <span th:text="${pedido.email}"></span>
+                </p>
+
+                <p class="info">
+                    <strong>Provincia:</strong>
+                    <span th:text="${pedido.provincia}"></span>
+                </p>
+
+                <p class="info">
+                    <strong>Ciudad:</strong>
+                    <span th:text="${pedido.ciudad}"></span>
+                </p>
+
+                <p class="info">
+                    <strong>Dirección:</strong>
+                    <span th:text="${pedido.direccion}"></span>
+                </p>
+
+                <p class="info"
+                   th:if="${pedido.referencia != null and !pedido.referencia.isEmpty()}">
+                    <strong>Referencia:</strong>
+                    <span th:text="${pedido.referencia}"></span>
+                </p>
+            </div>
+        </div>
+
+        <!-- INFORMACIÓN DE ENVÍO -->
+        <div class="seccion">
+            <h3>Información de envío</h3>
+
+            <div class="envio-card"
+                 th:if="${pedido.empresaTransporte != null
+                         or pedido.numeroGuia != null
+                         or pedido.fechaEnvio != null
+                         or pedido.observaciones != null}">
+
+                <p th:if="${pedido.empresaTransporte != null}">
+                    <strong>Empresa de transporte:</strong>
+                    <span th:text="${pedido.empresaTransporte}"></span>
+                </p>
+
+                <p th:if="${pedido.numeroGuia != null}">
+                    <strong>Número de guía:</strong>
+                    <br>
+                    <span class="guia" th:text="${pedido.numeroGuia}"></span>
+                </p>
+
+                <p th:if="${pedido.fechaEnvio != null}">
+                    <strong>Fecha de envío:</strong>
+                    <span th:text="${#temporals.format(pedido.fechaEnvio, 'dd/MM/yyyy HH:mm')}"></span>
+                </p>
+
+                <p th:if="${pedido.observaciones != null}">
+                    <strong>Observaciones:</strong>
+                    <br>
+                    <span th:text="${pedido.observaciones}"></span>
+                </p>
+            </div>
+
+            <div class="sin-envio"
+                 th:unless="${pedido.empresaTransporte != null
+                             or pedido.numeroGuia != null
+                             or pedido.fechaEnvio != null
+                             or pedido.observaciones != null}">
+                <strong>Tu pedido todavía no tiene información de envío.</strong>
+                <p>Cuando preparemos tu pedido y registremos los datos de transporte, podrás consultarlos aquí.</p>
+            </div>
+        </div>
+
+        <!-- RESUMEN -->
+        <div class="seccion">
+            <h3>Resumen de compra</h3>
+
+            <p class="info">
+                Subtotal:
+                <strong th:text="'$' + ${#numbers.formatDecimal(pedido.subtotal, 1, 2)}"></strong>
+            </p>
+
+            <p class="info">
+                Costo de envío:
+                <strong th:text="'$' + ${#numbers.formatDecimal(pedido.costoEnvio, 1, 2)}"></strong>
+            </p>
+
+            <div class="total">
+                Total:
+                <span th:text="'$' + ${#numbers.formatDecimal(pedido.total, 1, 2)}"></span>
+            </div>
+        </div>
+
+        <a th:href="@{/mis-pedidos}" class="boton">
+            Volver a mis pedidos
+        </a>
+
+    </div>
+
+</div>
+
+</body>
+</html>

@@ -1,0 +1,394 @@
+
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mis pedidos | Cristina Shop</title>
+
+    <link rel="stylesheet" th:href="@{/css/estilos.css}">
+
+    <style>
+        .contenedor-pedidos {
+            max-width: 1100px;
+            margin: 40px auto;
+            padding: 20px;
+        }
+
+        .titulo-pedidos {
+            margin-bottom: 8px;
+            color: #333;
+        }
+
+        .pedido-card {
+            background: white;
+            border: 1px solid #e5e5e5;
+            border-radius: 14px;
+            padding: 24px;
+            margin: 25px 0;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.05);
+        }
+
+        .pedido-cabecera {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            border-bottom: 1px solid #eee;
+            padding-bottom: 16px;
+            margin-bottom: 20px;
+        }
+
+        .pedido-cabecera h3 {
+            margin: 0;
+            color: #333;
+        }
+
+        .pedido-info {
+            color: #777;
+            font-size: 14px;
+            margin: 7px 0;
+        }
+
+        .estado {
+            display: inline-block;
+            padding: 8px 15px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: bold;
+        }
+
+        .estado-pendiente { background: #fff3cd; color: #856404; }
+        .estado-confirmado { background: #dbeafe; color: #1d4ed8; }
+        .estado-enviado { background: #e0e7ff; color: #4338ca; }
+        .estado-entregado { background: #d1fae5; color: #047857; }
+        .estado-cancelado { background: #fee2e2; color: #b91c1c; }
+
+        .seguimiento {
+            margin: 30px 0;
+            padding: 20px 10px;
+            background: #fafafa;
+            border-radius: 12px;
+        }
+
+        .seguimiento h4 {
+            margin: 0 0 25px;
+            color: #333;
+        }
+
+        .pasos {
+            display: flex;
+            justify-content: space-between;
+            position: relative;
+            gap: 5px;
+        }
+
+        .pasos::before {
+            content: "";
+            position: absolute;
+            top: 17px;
+            left: 10%;
+            right: 10%;
+            height: 4px;
+            background: #ddd;
+            z-index: 0;
+        }
+
+        .paso {
+            position: relative;
+            z-index: 1;
+            flex: 1;
+            text-align: center;
+        }
+
+        .circulo {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: #ddd;
+            color: #777;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin: 0 auto 10px;
+            font-weight: bold;
+            border: 3px solid white;
+        }
+
+        .paso.completado .circulo {
+            background: #16a34a;
+            color: white;
+        }
+
+        .paso.actual .circulo {
+            background: #e91e63;
+            color: white;
+            box-shadow: 0 0 0 4px #fce7f3;
+        }
+
+        .paso span {
+            display: block;
+            font-size: 12px;
+            color: #777;
+        }
+
+        .paso.completado span,
+        .paso.actual span {
+            color: #333;
+            font-weight: bold;
+        }
+
+        .mensaje-cancelado {
+            background: #fee2e2;
+            color: #991b1b;
+            border-radius: 9px;
+            padding: 14px;
+            margin: 20px 0;
+            font-weight: bold;
+        }
+
+        .producto-pedido {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            padding: 13px 0;
+            border-bottom: 1px solid #f1f1f1;
+        }
+
+        .pedido-total {
+            text-align: right;
+            margin-top: 20px;
+            font-size: 20px;
+            font-weight: bold;
+            color: #e91e63;
+        }
+
+        .pedido-direccion {
+            margin-top: 20px;
+            padding: 15px;
+            background: #f8f8f8;
+            border-radius: 9px;
+        }
+
+        .acciones-pedido {
+            display: flex;
+            justify-content: flex-end;
+            margin-top: 20px;
+        }
+
+        .sin-pedidos {
+            background: white;
+            padding: 40px 20px;
+            text-align: center;
+            border-radius: 12px;
+            margin-top: 25px;
+        }
+
+        .btn-tienda {
+            display: inline-block;
+            margin-top: 18px;
+            padding: 12px 22px;
+            background: #e91e63;
+            color: white;
+            text-decoration: none;
+            border-radius: 7px;
+            transition: 0.2s;
+        }
+
+        .btn-tienda:hover {
+            background: #c2185b;
+        }
+
+        .btn-detalle {
+            display: inline-block;
+            padding: 11px 20px;
+            background: #333;
+            color: white;
+            text-decoration: none;
+            border-radius: 7px;
+            font-size: 14px;
+            font-weight: bold;
+            transition: 0.2s;
+        }
+
+        .btn-detalle:hover {
+            background: #555;
+        }
+
+        @media (max-width: 600px) {
+            .contenedor-pedidos {
+                padding: 12px;
+            }
+
+            .pedido-card {
+                padding: 15px;
+            }
+
+            .seguimiento {
+                padding: 15px 5px;
+            }
+
+            .paso span {
+                font-size: 10px;
+            }
+
+            .circulo {
+                width: 30px;
+                height: 30px;
+                font-size: 12px;
+            }
+
+            .producto-pedido {
+                font-size: 14px;
+            }
+
+            .acciones-pedido {
+                justify-content: stretch;
+            }
+
+            .btn-detalle {
+                width: 100%;
+                text-align: center;
+                box-sizing: border-box;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="contenedor-pedidos">
+
+    <h1 class="titulo-pedidos">Mis pedidos</h1>
+    <p>Consulta tus compras y sigue el estado de cada pedido.</p>
+
+    <div th:if="${#lists.isEmpty(pedidos)}" class="sin-pedidos">
+        <h2>Aún no tienes pedidos</h2>
+        <p>Cuando realices una compra, aparecerá aquí.</p>
+
+        <a th:href="@{/}" class="btn-tienda">
+            Ir a la tienda
+        </a>
+    </div>
+
+    <div th:each="pedido : ${pedidos}" class="pedido-card">
+
+        <div class="pedido-cabecera">
+            <div>
+                <h3 th:text="'Pedido #' + ${pedido.id}"></h3>
+
+                <p class="pedido-info">
+                    Fecha:
+                    <span th:text="${#temporals.format(pedido.fechaPedido, 'dd/MM/yyyy HH:mm')}"></span>
+                </p>
+            </div>
+
+            <div>
+                <span class="estado"
+                      th:text="${pedido.estado}"
+                      th:classappend="${pedido.estado == 'PENDIENTE' ? ' estado-pendiente' :
+                                       pedido.estado == 'CONFIRMADO' ? ' estado-confirmado' :
+                                       pedido.estado == 'ENVIADO' ? ' estado-enviado' :
+                                       pedido.estado == 'ENTREGADO' ? ' estado-entregado' :
+                                       pedido.estado == 'CANCELADO' ? ' estado-cancelado' : ''}">
+                </span>
+            </div>
+        </div>
+
+        <div th:if="${pedido.estado != 'CANCELADO'}" class="seguimiento">
+
+            <h4>Seguimiento de tu pedido</h4>
+
+            <div class="pasos">
+
+                <div class="paso"
+                     th:classappend="${pedido.estado == 'PENDIENTE' ? ' actual' :
+                                      pedido.estado == 'CONFIRMADO' or pedido.estado == 'ENVIADO' or pedido.estado == 'ENTREGADO' ? ' completado' : ''}">
+                    <div class="circulo">1</div>
+                    <span>Pendiente</span>
+                </div>
+
+                <div class="paso"
+                     th:classappend="${pedido.estado == 'CONFIRMADO' ? ' actual' :
+                                      pedido.estado == 'ENVIADO' or pedido.estado == 'ENTREGADO' ? ' completado' : ''}">
+                    <div class="circulo">2</div>
+                    <span>Confirmado</span>
+                </div>
+
+                <div class="paso"
+                     th:classappend="${pedido.estado == 'ENVIADO' ? ' actual' :
+                                      pedido.estado == 'ENTREGADO' ? ' completado' : ''}">
+                    <div class="circulo">3</div>
+                    <span>Enviado</span>
+                </div>
+
+                <div class="paso"
+                     th:classappend="${pedido.estado == 'ENTREGADO' ? ' actual' : ''}">
+                    <div class="circulo">4</div>
+                    <span>Entregado</span>
+                </div>
+
+            </div>
+        </div>
+
+        <div th:if="${pedido.estado == 'CANCELADO'}"
+             class="mensaje-cancelado">
+            Este pedido ha sido cancelado.
+        </div>
+
+        <h4>Productos comprados</h4>
+
+        <div th:each="detalle : ${pedido.detalles}" class="producto-pedido">
+
+            <div>
+                <strong th:text="${detalle.nombreProducto}"></strong>
+
+                <p class="pedido-info"
+                   th:text="'Cantidad: ' + ${detalle.cantidad}">
+                </p>
+            </div>
+
+            <div>
+                <strong th:text="'$' + ${#numbers.formatDecimal(detalle.subtotal, 1, 2)}"></strong>
+            </div>
+
+        </div>
+
+        <div class="pedido-direccion">
+
+            <p class="pedido-info">
+                <strong>Dirección de entrega:</strong>
+                <span th:text="${pedido.direccion}"></span>
+            </p>
+
+            <p class="pedido-info">
+                <strong>Ciudad:</strong>
+                <span th:text="${pedido.ciudad}"></span>
+            </p>
+
+        </div>
+
+        <div class="pedido-total">
+            Total:
+            <span th:text="'$' + ${#numbers.formatDecimal(pedido.total, 1, 2)}"></span>
+        </div>
+
+        <div class="acciones-pedido">
+            <a class="btn-detalle"
+               th:href="@{/mis-pedidos/{id}(id=${pedido.id})}">
+                Ver detalle completo
+            </a>
+        </div>
+
+    </div>
+
+    <a th:href="@{/}" class="btn-tienda">
+        Volver a la tienda
+    </a>
+
+</div>
+
+</body>
+</html>
