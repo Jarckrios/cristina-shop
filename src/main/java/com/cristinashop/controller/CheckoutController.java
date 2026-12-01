@@ -1,9 +1,7 @@
-
 package com.cristinashop.controller;
 
 import com.cristinashop.model.Pedido;
 import com.cristinashop.model.Usuario;
-
 import com.cristinashop.repository.PedidoRepository;
 import com.cristinashop.service.PedidoService;
 
@@ -17,6 +15,7 @@ import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 
+import java.time.LocalDateTime;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -52,6 +51,9 @@ public class CheckoutController {
             pedido.setTipoEnvio("NORMAL");
         }
 
+        // Método de pago por defecto al abrir checkout
+        pedido.setMetodoPago("TARJETA");
+
         model.addAttribute("pedido", pedido);
 
         return "checkout";
@@ -61,13 +63,19 @@ public class CheckoutController {
     public String confirmarCompra(
             @ModelAttribute Pedido pedido,
             @RequestParam("carritoJson") String carritoJson,
+            @RequestParam(value = "numeroTarjeta", required = false) String numeroTarjeta,
+            @RequestParam(value = "expiracion", required = false) String expiracion,
+            @RequestParam(value = "cvv", required = false) String cvv,
+            @RequestParam(value = "titular", required = false) String titular,
+            @RequestParam(value = "numeroComprobante", required = false) String numeroComprobante,
+            @RequestParam(value = "telefonoPayphone", required = false) String telefonoPayphone,
             Authentication authentication,
             HttpSession session,
             Model model) {
 
         try {
 
-            // Leer los productos del carrito.
+            // 1. Leer los productos del carrito.
             JsonNode productos = objectMapper.readTree(carritoJson);
 
             if (!productos.isArray() || productos.isEmpty()) {
@@ -100,7 +108,7 @@ public class CheckoutController {
                 }
             }
 
-            // Validar usuario autenticado.
+            // 2. Validar usuario autenticado.
             if (authentication == null
                     || !(authentication.getPrincipal() instanceof Usuario usuario)) {
 
@@ -108,7 +116,7 @@ public class CheckoutController {
                         "Debes iniciar sesión para realizar la compra.");
             }
 
-            // Validar tipo de envío.
+            // 3. Validar tipo de envío.
             String tipoEnvio = pedido.getTipoEnvio();
 
             if (tipoEnvio == null || tipoEnvio.isBlank()) {
@@ -126,7 +134,56 @@ public class CheckoutController {
 
             pedido.setTipoEnvio(tipoEnvio);
 
-            // Normalizar el código del cupón.
+            // 4. Validar y procesar método de pago seleccionado.
+            String metodoPago = pedido.getMetodoPago();
+            if (metodoPago == null || metodoPago.isBlank()) {
+                metodoPago = "TARJETA";
+            }
+            metodoPago = metodoPago.trim().toUpperCase();
+            pedido.setMetodoPago(metodoPago);
+
+            switch (metodoPago) {
+                case "TARJETA" -> {
+                    String tarjetaLimpia = numeroTarjeta != null ? numeroTarjeta.replaceAll("\\s+", "") : "";
+                    if (tarjetaLimpia.length() < 13 || tarjetaLimpia.length() > 19) {
+                        throw new IllegalArgumentException("Ingresa un número de tarjeta válido.");
+                    }
+                    if (expiracion == null || expiracion.isBlank() || cvv == null || cvv.trim().length() < 3) {
+                        throw new IllegalArgumentException("Completa la fecha de vencimiento y el CVV de la tarjeta.");
+                    }
+                    if (titular == null || titular.isBlank()) {
+                        throw new IllegalArgumentException("Ingresa el nombre del titular de la tarjeta.");
+                    }
+
+                    // Guardar últimos 4 dígitos y referencia de cobro exitoso
+                    String ultimos4 = tarjetaLimpia.substring(tarjetaLimpia.length() - 4);
+                    pedido.setEstadoPago("PAGADO");
+                    pedido.setReferenciaPago("CARD-****" + ultimos4 + "-" + (System.currentTimeMillis() % 100000));
+                    pedido.setFechaPago(LocalDateTime.now());
+                }
+
+                case "TRANSFERENCIA" -> {
+                    if (numeroComprobante == null || numeroComprobante.isBlank()) {
+                        throw new IllegalArgumentException("Ingresa el número de comprobante de la transferencia o QR.");
+                    }
+                    pedido.setEstadoPago("PENDIENTE_VERIFICACION");
+                    pedido.setReferenciaPago("COMP-" + numeroComprobante.trim());
+                }
+
+                case "PAYPHONE" -> {
+                    String celLimpio = telefonoPayphone != null ? telefonoPayphone.replaceAll("\\s+", "") : "";
+                    if (celLimpio.length() < 9 || celLimpio.length() > 10) {
+                        throw new IllegalArgumentException("Ingresa un número celular válido de PayPhone.");
+                    }
+                    pedido.setEstadoPago("PAGADO");
+                    pedido.setReferenciaPago("PP-+593" + celLimpio + "-" + (System.currentTimeMillis() % 100000));
+                    pedido.setFechaPago(LocalDateTime.now());
+                }
+
+                default -> throw new IllegalArgumentException("El método de pago seleccionado no es válido.");
+            }
+
+            // 5. Normalizar el código del cupón.
             String codigoCupon = pedido.getCodigoCupon();
 
             if (codigoCupon != null) {
@@ -139,7 +196,7 @@ public class CheckoutController {
 
             pedido.setCodigoCupon(codigoCupon);
 
-            // Crear pedido y aplicar el cupón desde el servidor.
+            // 6. Crear pedido y aplicar el cupón desde el servidor.
             Pedido pedidoGuardado = pedidoService.crearPedido(
                     pedido,
                     cantidades,

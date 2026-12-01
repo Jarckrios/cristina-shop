@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="es" xmlns:th="http://www.thymeleaf.org">
 
@@ -71,6 +70,118 @@
             min-height: 85px;
         }
 
+        /* Estilos del acordeón de métodos de pago */
+        .metodos-pago-lista {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-top: 12px;
+        }
+
+        .metodo-item {
+            border: 1px solid #ddd;
+            border-radius: 9px;
+            padding: 14px 16px;
+            background: #fafafa;
+            transition: border-color 0.2s, background 0.2s;
+        }
+
+        .metodo-item.activo {
+            border-color: #ff9900;
+            background: #fffdf9;
+        }
+
+        .metodo-cabecera {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            cursor: pointer;
+            font-weight: bold;
+            color: #172337;
+            margin: 0;
+        }
+
+        .metodo-cabecera-izq {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .metodo-cabecera input[type="radio"] {
+            accent-color: #ff9900;
+            width: 17px;
+            height: 17px;
+            cursor: pointer;
+        }
+
+        .badge-metodo {
+            font-size: 12px;
+            padding: 3px 8px;
+            border-radius: 5px;
+            font-weight: bold;
+        }
+
+        .badge-tarjeta {
+            background: #eef2ff;
+            color: #1e40af;
+        }
+
+        .badge-banco {
+            background: #ecfdf5;
+            color: #065f46;
+        }
+
+        .badge-payphone {
+            background: #ff6b00;
+            color: white;
+        }
+
+        .metodo-contenido {
+            margin-top: 14px;
+            padding-top: 14px;
+            border-top: 1px dashed #ddd;
+        }
+
+        .qr-caja {
+            display: flex;
+            align-items: center;
+            gap: 18px;
+            background: white;
+            border: 1px solid #e5e7eb;
+            border-radius: 8px;
+            padding: 14px;
+            margin-bottom: 12px;
+        }
+
+        .qr-caja img {
+            width: 120px;
+            height: 120px;
+            border-radius: 6px;
+            border: 1px solid #eee;
+            flex-shrink: 0;
+        }
+
+        .datos-cuenta p {
+            margin: 4px 0;
+            font-size: 14px;
+            color: #333;
+        }
+
+        .payphone-input-grupo {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .prefijo-ec {
+            padding: 12px;
+            background: #eee;
+            border: 1px solid #ccc;
+            border-radius: 7px;
+            font-weight: bold;
+            color: #333;
+        }
+
         .btn-confirmar {
             width: 100%;
             padding: 15px;
@@ -116,6 +227,11 @@
             .campo-completo {
                 grid-column: auto;
             }
+
+            .qr-caja {
+                flex-direction: column;
+                text-align: center;
+            }
         }
     </style>
 </head>
@@ -140,7 +256,7 @@
 
         <h1>Finalizar compra</h1>
 
-        <p>Ingresa los datos donde deseas recibir tu pedido.</p>
+        <p>Ingresa los datos donde deseas recibir tu pedido y selecciona tu método de pago.</p>
 
         <form class="checkout-formulario"
               th:action="@{/checkout}"
@@ -292,8 +408,137 @@
 
             </div>
 
-            <button type="submit" class="btn-confirmar">
-                Confirmar pedido
+            <!-- SECCIÓN NUEVA: PASARELA DE PAGO DESPLEGABLE -->
+            <h2>Método de pago</h2>
+
+            <div class="metodos-pago-lista">
+
+                <!-- 1. TARJETA DE CRÉDITO / DÉBITO -->
+                <div class="metodo-item" id="caja-TARJETA">
+                    <label class="metodo-cabecera">
+                        <span class="metodo-cabecera-izq">
+                            <input type="radio"
+                                   name="metodoPago"
+                                   value="TARJETA"
+                                   th:checked="${pedido.metodoPago == null or pedido.metodoPago == 'TARJETA'}"
+                                   onchange="seleccionarMetodoPago('TARJETA')">
+                            Tarjeta de Crédito / Débito
+                        </span>
+                        <span class="badge-metodo badge-tarjeta">VISA / Mastercard</span>
+                    </label>
+
+                    <div class="metodo-contenido" id="panel-TARJETA">
+                        <div class="checkout-grid">
+                            <div class="campo campo-completo">
+                                <label for="numeroTarjeta">Número de tarjeta *</label>
+                                <input type="text"
+                                       id="numeroTarjeta"
+                                       name="numeroTarjeta"
+                                       maxlength="19"
+                                       placeholder="0000 0000 0000 0000">
+                            </div>
+
+                            <div class="campo">
+                                <label for="expiracion">Fecha de expiración *</label>
+                                <input type="text"
+                                       id="expiracion"
+                                       name="expiracion"
+                                       maxlength="5"
+                                       placeholder="MM/AA">
+                            </div>
+
+                            <div class="campo">
+                                <label for="cvv">Código CVV *</label>
+                                <input type="password"
+                                       id="cvv"
+                                       name="cvv"
+                                       maxlength="4"
+                                       placeholder="123">
+                            </div>
+
+                            <div class="campo campo-completo">
+                                <label for="titular">Nombre del titular *</label>
+                                <input type="text"
+                                       id="titular"
+                                       name="titular"
+                                       maxlength="100"
+                                       placeholder="Como aparece en la tarjeta">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 2. TRANSFERENCIA BANCARIA / PAGO QR -->
+                <div class="metodo-item" id="caja-TRANSFERENCIA">
+                    <label class="metodo-cabecera">
+                        <span class="metodo-cabecera-izq">
+                            <input type="radio"
+                                   name="metodoPago"
+                                   value="TRANSFERENCIA"
+                                   th:checked="${pedido.metodoPago == 'TRANSFERENCIA'}"
+                                   onchange="seleccionarMetodoPago('TRANSFERENCIA')">
+                            Transferencia Bancaria / Código QR
+                        </span>
+                        <span class="badge-metodo badge-banco">Deuna! / Bancos EC</span>
+                    </label>
+
+                    <div class="metodo-contenido" id="panel-TRANSFERENCIA" hidden>
+                        <div class="qr-caja">
+                            <img src="https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=CristinaShop-Cuenta-2209876543"
+                                 alt="Código QR para transferencia">
+                            <div class="datos-cuenta">
+                                <p><strong>Banco:</strong> Banco Pichincha / Banco Guayaquil</p>
+                                <p><strong>Tipo de cuenta:</strong> Ahorros</p>
+                                <p><strong>Número de cuenta:</strong> 2209876543</p>
+                                <p><strong>Titular:</strong> Cristina Shop</p>
+                                <p><strong>RUC / Cédula:</strong> 0912345678001</p>
+                            </div>
+                        </div>
+
+                        <div class="campo">
+                            <label for="numeroComprobante">Número de comprobante o referencia *</label>
+                            <input type="text"
+                                   id="numeroComprobante"
+                                   name="numeroComprobante"
+                                   maxlength="50"
+                                   placeholder="Ej. 00458921">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 3. PAYPHONE -->
+                <div class="metodo-item" id="caja-PAYPHONE">
+                    <label class="metodo-cabecera">
+                        <span class="metodo-cabecera-izq">
+                            <input type="radio"
+                                   name="metodoPago"
+                                   value="PAYPHONE"
+                                   th:checked="${pedido.metodoPago == 'PAYPHONE'}"
+                                   onchange="seleccionarMetodoPago('PAYPHONE')">
+                            PayPhone
+                        </span>
+                        <span class="badge-metodo badge-payphone">Pago rápido</span>
+                    </label>
+
+                    <div class="metodo-contenido" id="panel-PAYPHONE" hidden>
+                        <div class="campo">
+                            <label for="telefonoPayphone">Número celular registrado en PayPhone *</label>
+                            <div class="payphone-input-grupo">
+                                <span class="prefijo-ec">+593</span>
+                                <input type="tel"
+                                       id="telefonoPayphone"
+                                       name="telefonoPayphone"
+                                       maxlength="10"
+                                       placeholder="09XXXXXXXX">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+            <button type="submit" class="btn-confirmar" id="btnConfirmarPedido">
+                Pagar y confirmar pedido
             </button>
 
         </form>
@@ -451,6 +696,59 @@
         const tipoEnvioInput = document.getElementById("tipoEnvio");
         const codigoCuponInput = document.getElementById("codigoCupon");
 
+        // --- LÓGICA DE ACORDEÓN DE PASARELA DE PAGO ---
+        function seleccionarMetodoPago(metodo) {
+            const metodos = ["TARJETA", "TRANSFERENCIA", "PAYPHONE"];
+            const btnConfirmar = document.getElementById("btnConfirmarPedido");
+
+            metodos.forEach(m => {
+                const panel = document.getElementById("panel-" + m);
+                const caja = document.getElementById("caja-" + m);
+
+                if (m === metodo) {
+                    panel.hidden = false;
+                    caja.classList.add("activo");
+                } else {
+                    panel.hidden = true;
+                    caja.classList.remove("activo");
+                }
+            });
+
+            if (metodo === "TRANSFERENCIA") {
+                btnConfirmar.textContent = "Confirmar transferencia y pedido";
+            } else if (metodo === "PAYPHONE") {
+                btnConfirmar.textContent = "Cobrar con PayPhone y confirmar";
+            } else {
+                btnConfirmar.textContent = "Pagar con tarjeta y confirmar";
+            }
+        }
+
+        // Formateo automático de número de tarjeta y fecha MM/AA
+        const inputTarjeta = document.getElementById("numeroTarjeta");
+        if (inputTarjeta) {
+            inputTarjeta.addEventListener("input", function(e) {
+                let valor = e.target.value.replace(/\D/g, "").substring(0, 16);
+                e.target.value = valor.replace(/(.{4})/g, "$1 ").trim();
+            });
+        }
+
+        const inputExpiracion = document.getElementById("expiracion");
+        if (inputExpiracion) {
+            inputExpiracion.addEventListener("input", function(e) {
+                let valor = e.target.value.replace(/\D/g, "").substring(0, 4);
+                if (valor.length >= 3) {
+                    e.target.value = valor.substring(0, 2) + "/" + valor.substring(2);
+                } else {
+                    e.target.value = valor;
+                }
+            });
+        }
+
+        // Inicializar panel activo según radio seleccionado (útil si vuelve con error)
+        const radioInicial = document.querySelector('input[name="metodoPago"]:checked');
+        seleccionarMetodoPago(radioInicial ? radioInicial.value : "TARJETA");
+
+        // --- LÓGICA EXISTENTE DE CUPÓN, PROVINCIAS Y CARRITO ---
         function actualizarDatosCompra() {
 
             const tipoGuardado =

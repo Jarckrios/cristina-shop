@@ -1,9 +1,9 @@
-
 package com.cristinashop.controller;
 
 import com.cristinashop.model.Pedido;
 import com.cristinashop.repository.PedidoRepository;
 import com.cristinashop.service.NotificacionService;
+import com.cristinashop.service.PedidoService;
 
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -22,6 +22,7 @@ public class AdminPedidoController {
 
     private final PedidoRepository pedidoRepository;
     private final NotificacionService notificacionService;
+    private final PedidoService pedidoService;
 
     private static final List<String> ESTADOS = List.of(
         "PENDIENTE",
@@ -33,10 +34,12 @@ public class AdminPedidoController {
 
     public AdminPedidoController(
             PedidoRepository pedidoRepository,
-            NotificacionService notificacionService) {
+            NotificacionService notificacionService,
+            PedidoService pedidoService) {
 
         this.pedidoRepository = pedidoRepository;
         this.notificacionService = notificacionService;
+        this.pedidoService = pedidoService;
     }
 
     @GetMapping
@@ -50,6 +53,49 @@ public class AdminPedidoController {
         model.addAttribute("estados", ESTADOS);
 
         return "admin/pedidos";
+    }
+
+    // APROBAR PAGO POR TRANSFERENCIA / QR
+    @PostMapping("/{id}/aprobar-pago")
+    public String aprobarPago(
+            @PathVariable Long id,
+            RedirectAttributes redirectAttributes) {
+
+        Optional<Pedido> resultado = pedidoRepository.findById(id);
+
+        if (resultado.isEmpty()) {
+            redirectAttributes.addFlashAttribute(
+                "error",
+                "No se encontró el pedido."
+            );
+            return "redirect:/admin/pedidos";
+        }
+
+        Pedido pedido = resultado.get();
+
+        if ("PAGADO".equals(pedido.getEstadoPago())) {
+            redirectAttributes.addFlashAttribute(
+                "exito",
+                "El pago de este pedido ya estaba aprobado."
+            );
+            return "redirect:/admin/pedidos";
+        }
+
+        pedidoService.aprobarPagoTransferencia(id);
+
+        notificacionService.crear(
+            pedido,
+            "Pago verificado - Pedido #" + id,
+            "Tu transferencia ha sido verificada y tu pedido está confirmado.",
+            "PAGO"
+        );
+
+        redirectAttributes.addFlashAttribute(
+            "exito",
+            "El pago del pedido #" + id + " fue aprobado y el pedido pasó a CONFIRMADO."
+        );
+
+        return "redirect:/admin/pedidos";
     }
 
     // ACTUALIZAR ESTADO DEL PEDIDO

@@ -1,4 +1,3 @@
-
 package com.cristinashop.service;
 
 import com.cristinashop.model.DetallePedido;
@@ -15,6 +14,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
+import java.time.LocalDateTime;
 import java.util.Map;
 
 @Service
@@ -82,15 +82,31 @@ public class PedidoService {
 
         String codigoCupon = pedido.getCodigoCupon();
 
+        // Conservar valores de pago asignados en CheckoutController
+        String metodoPago = (pedido.getMetodoPago() != null && !pedido.getMetodoPago().isBlank())
+                ? pedido.getMetodoPago().trim().toUpperCase()
+                : "TARJETA";
+        String estadoPago = (pedido.getEstadoPago() != null && !pedido.getEstadoPago().isBlank())
+                ? pedido.getEstadoPago().trim().toUpperCase()
+                : "PENDIENTE";
+
         pedido.setUsuario(usuario);
         pedido.setTipoEnvio(tipoEnvio);
+        pedido.setMetodoPago(metodoPago);
+        pedido.setEstadoPago(estadoPago);
         pedido.setSubtotal(BigDecimal.ZERO);
         pedido.setIva(BigDecimal.ZERO);
         pedido.setDescuento(BigDecimal.ZERO);
         pedido.setCodigoCupon(null);
         pedido.setCostoEnvio(costoEnvio);
         pedido.setTotal(BigDecimal.ZERO);
-        pedido.setEstado("PENDIENTE");
+
+        // Si ya pagó con Tarjeta o PayPhone, el pedido pasa directo a CONFIRMADO
+        if ("PAGADO".equals(estadoPago)) {
+            pedido.setEstado("CONFIRMADO");
+        } else {
+            pedido.setEstado("PENDIENTE");
+        }
 
         BigDecimal subtotalGeneral = BigDecimal.ZERO;
 
@@ -184,6 +200,21 @@ public class PedidoService {
         pedido.setTotal(total);
 
         return pedidoRepository.save(pedido);
+    }
+
+    @Transactional
+    public void aprobarPagoTransferencia(Long pedidoId) {
+        Pedido pedido = pedidoRepository.findById(pedidoId)
+                .orElseThrow(() -> new IllegalArgumentException("Pedido no encontrado."));
+
+        pedido.setEstadoPago("PAGADO");
+        pedido.setFechaPago(LocalDateTime.now());
+
+        if ("PENDIENTE".equals(pedido.getEstado())) {
+            pedido.setEstado("CONFIRMADO");
+        }
+
+        pedidoRepository.save(pedido);
     }
 
     private void validarDatosEntrega(Pedido pedido) {

@@ -1,4 +1,3 @@
-
 package com.cristinashop.model;
 
 import jakarta.persistence.*;
@@ -80,6 +79,18 @@ public class Pedido {
 
     @Column(length = 1000)
     private String observaciones;
+
+    // --- CAMPOS NUEVOS PARA PASARELA DE PAGO ---
+    @Column(nullable = false, length = 30)
+    private String metodoPago = "TARJETA";
+
+    @Column(nullable = false, length = 30)
+    private String estadoPago = "PENDIENTE";
+
+    @Column(length = 100)
+    private String referenciaPago;
+
+    private LocalDateTime fechaPago;
 
     @OneToMany(
         mappedBy = "pedido",
@@ -293,5 +304,37 @@ public class Pedido {
 
     public void setObservaciones(String observaciones) {
         this.observaciones = observaciones;
+    }
+
+    public String getMetodoPago() {
+        return metodoPago;
+    }
+
+    public void setMetodoPago(String metodoPago) {
+        this.metodoPago = metodoPago;
+    }
+
+    public String getEstadoPago() {
+        return estadoPago;
+    }
+
+    public void setEstadoPago(String estadoPago) {
+        this.estadoPago = estadoPago;
+    }
+
+    public String getReferenciaPago() {
+        return referenciaPago;
+    }
+
+    public void setReferenciaPago(String referenciaPago) {
+        this.referenciaPago = referenciaPago;
+    }
+
+    public LocalDateTime getFechaPago() {
+        return fechaPago;
+    }
+
+    public void setFechaPago(LocalDateTime fechaPago) {
+        this.fechaPago = fechaPago;
     }
 }
