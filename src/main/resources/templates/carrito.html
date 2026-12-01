@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="es"
       xmlns:th="http://www.thymeleaf.org">
@@ -24,7 +23,7 @@
 
         .carrito-layout {
             display: grid;
-            grid-template-columns: 1fr 340px;
+            grid-template-columns: 1fr 360px;
             gap: 25px;
             align-items: start;
         }
@@ -106,19 +105,22 @@
             margin: 15px 0;
         }
 
-        .opciones-envio {
+        .opciones-envio,
+        .opciones-pago {
             margin-top: 22px;
             padding: 15px;
             border: 1px solid #eee;
             border-radius: 10px;
         }
 
-        .opciones-envio h3 {
+        .opciones-envio h3,
+        .opciones-pago h3 {
             margin: 0 0 15px;
             font-size: 16px;
         }
 
-        .opcion-envio {
+        .opcion-envio,
+        .opcion-pago-item {
             display: flex;
             align-items: flex-start;
             gap: 10px;
@@ -126,11 +128,13 @@
             cursor: pointer;
         }
 
-        .opcion-envio + .opcion-envio {
+        .opcion-envio + .opcion-envio,
+        .opcion-pago-bloque + .opcion-pago-bloque {
             border-top: 1px solid #eee;
         }
 
-        .opcion-envio input {
+        .opcion-envio input,
+        .opcion-pago-item input {
             margin-top: 4px;
             accent-color: #ff9900;
             width: 17px;
@@ -145,6 +149,7 @@
         .opcion-envio-titulo {
             display: flex;
             justify-content: space-between;
+            align-items: center;
             gap: 8px;
             font-weight: bold;
         }
@@ -162,6 +167,99 @@
 
         .envio-express-precio {
             color: #e68a00;
+        }
+
+        /* Estilos del acordeón de pago en carrito */
+        .badge-pago-mini {
+            font-size: 11px;
+            padding: 2px 7px;
+            border-radius: 5px;
+            font-weight: bold;
+        }
+
+        .badge-tarjeta-mini {
+            background: #eef2ff;
+            color: #1e40af;
+        }
+
+        .badge-banco-mini {
+            background: #ecfdf5;
+            color: #065f46;
+        }
+
+        .badge-payphone-mini {
+            background: #ff6b00;
+            color: white;
+        }
+
+        .panel-pago-carrito {
+            padding: 10px 0 12px 0;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .panel-pago-carrito input {
+            width: 100%;
+            box-sizing: border-box;
+            padding: 9px 10px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            font-size: 13px;
+            outline: none;
+        }
+
+        .panel-pago-carrito input:focus {
+            border-color: #ff9900;
+        }
+
+        .fila-tarjeta-mini {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+        }
+
+        .qr-carrito-caja {
+            background: #f9fafb;
+            border: 1px solid #e5e7eb;
+            border-radius: 8px;
+            padding: 10px;
+            text-align: center;
+        }
+
+        .qr-carrito-caja img {
+            width: 110px;
+            height: 110px;
+            border-radius: 6px;
+            border: 1px solid #ddd;
+            margin-bottom: 8px;
+        }
+
+        .qr-carrito-datos {
+            text-align: left;
+            font-size: 12px;
+            color: #374151;
+            line-height: 1.5;
+        }
+
+        .qr-carrito-datos p {
+            margin: 2px 0;
+        }
+
+        .payphone-fila-mini {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .prefijo-ec-mini {
+            padding: 9px 10px;
+            background: #f3f4f6;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            font-size: 13px;
+            font-weight: bold;
+            color: #374151;
         }
 
         /* Cupones */
@@ -523,6 +621,119 @@
 
                 </div>
 
+                <!-- NUEVO BLOQUE: MÉTODO DE PAGO DESPLEGABLE -->
+                <div class="opciones-pago">
+
+                    <h3>💳 Método de pago</h3>
+
+                    <!-- 1. TARJETA -->
+                    <div class="opcion-pago-bloque">
+                        <label class="opcion-pago-item">
+                            <input type="radio"
+                                   name="metodoPagoCarrito"
+                                   value="TARJETA"
+                                   checked
+                                   onchange="cambiarMetodoPagoCarrito('TARJETA')">
+                            <span class="opcion-envio-contenido">
+                                <span class="opcion-envio-titulo">
+                                    <span>Tarjeta</span>
+                                    <span class="badge-pago-mini badge-tarjeta-mini">VISA / MC</span>
+                                </span>
+                                <span class="opcion-envio-descripcion">
+                                    Crédito o débito nacional e internacional.
+                                </span>
+                            </span>
+                        </label>
+
+                        <div class="panel-pago-carrito" id="panel-carrito-TARJETA">
+                            <input type="text"
+                                   id="carritoNumTarjeta"
+                                   maxlength="19"
+                                   placeholder="Número de tarjeta (0000 0000 0000 0000)">
+                            <div class="fila-tarjeta-mini">
+                                <input type="text"
+                                       id="carritoExpTarjeta"
+                                       maxlength="5"
+                                       placeholder="MM/AA">
+                                <input type="password"
+                                       id="carritoCvvTarjeta"
+                                       maxlength="4"
+                                       placeholder="CVV">
+                            </div>
+                            <input type="text"
+                                   id="carritoTitularTarjeta"
+                                   maxlength="100"
+                                   placeholder="Nombre en la tarjeta">
+                        </div>
+                    </div>
+
+                    <!-- 2. TRANSFERENCIA / QR -->
+                    <div class="opcion-pago-bloque">
+                        <label class="opcion-pago-item">
+                            <input type="radio"
+                                   name="metodoPagoCarrito"
+                                   value="TRANSFERENCIA"
+                                   onchange="cambiarMetodoPagoCarrito('TRANSFERENCIA')">
+                            <span class="opcion-envio-contenido">
+                                <span class="opcion-envio-titulo">
+                                    <span>Transferencia / QR</span>
+                                    <span class="badge-pago-mini badge-banco-mini">Deuna! / Banco</span>
+                                </span>
+                                <span class="opcion-envio-descripcion">
+                                    Escanea el QR o transfiere a nuestra cuenta.
+                                </span>
+                            </span>
+                        </label>
+
+                        <div class="panel-pago-carrito" id="panel-carrito-TRANSFERENCIA" hidden>
+                            <div class="qr-carrito-caja">
+                                <img src="https://api.qrserver.com/v1/create-qr-code/?size=140x140&data=CristinaShop-Cuenta-2209876543"
+                                     alt="Código QR de pago">
+                                <div class="qr-carrito-datos">
+                                    <p><strong>Banco:</strong> Pichincha / Guayaquil</p>
+                                    <p><strong>Cuenta Ahorros:</strong> 2209876543</p>
+                                    <p><strong>Titular:</strong> Cristina Shop</p>
+                                    <p><strong>RUC:</strong> 0912345678001</p>
+                                </div>
+                            </div>
+                            <input type="text"
+                                   id="carritoComprobante"
+                                   maxlength="50"
+                                   placeholder="Ingresa el # de comprobante">
+                        </div>
+                    </div>
+
+                    <!-- 3. PAYPHONE -->
+                    <div class="opcion-pago-bloque">
+                        <label class="opcion-pago-item">
+                            <input type="radio"
+                                   name="metodoPagoCarrito"
+                                   value="PAYPHONE"
+                                   onchange="cambiarMetodoPagoCarrito('PAYPHONE')">
+                            <span class="opcion-envio-contenido">
+                                <span class="opcion-envio-titulo">
+                                    <span>PayPhone</span>
+                                    <span class="badge-pago-mini badge-payphone-mini">Rápido</span>
+                                </span>
+                                <span class="opcion-envio-descripcion">
+                                    Paga directo con tu número PayPhone.
+                                </span>
+                            </span>
+                        </label>
+
+                        <div class="panel-pago-carrito" id="panel-carrito-PAYPHONE" hidden>
+                            <div class="payphone-fila-mini">
+                                <span class="prefijo-ec-mini">+593</span>
+                                <input type="tel"
+                                       id="carritoTelPayphone"
+                                       maxlength="10"
+                                       placeholder="09XXXXXXXX">
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+
                 <div class="resumen-linea">
                     <span>IVA (15%):</span>
                     <span id="ivaCarrito">$0.00</span>
@@ -563,6 +774,65 @@
     </main>
 
     <script th:src="@{/js/carrito.js}"></script>
+
+    <script>
+        function cambiarMetodoPagoCarrito(metodo) {
+            ["TARJETA", "TRANSFERENCIA", "PAYPHONE"].forEach(m => {
+                const panel = document.getElementById("panel-carrito-" + m);
+                if (panel) {
+                    panel.hidden = (m !== metodo);
+                }
+            });
+            localStorage.setItem("cristinaMetodoPago", metodo);
+        }
+
+        // Formateo automático de tarjeta y expiración
+        const cTarjeta = document.getElementById("carritoNumTarjeta");
+        if (cTarjeta) {
+            cTarjeta.addEventListener("input", e => {
+                let v = e.target.value.replace(/\D/g, "").substring(0, 16);
+                e.target.value = v.replace(/(.{4})/g, "$1 ").trim();
+                guardarDatosPagoCarrito();
+            });
+        }
+
+        const cExp = document.getElementById("carritoExpTarjeta");
+        if (cExp) {
+            cExp.addEventListener("input", e => {
+                let v = e.target.value.replace(/\D/g, "").substring(0, 4);
+                e.target.value = v.length >= 3 ? v.substring(0, 2) + "/" + v.substring(2) : v;
+                guardarDatosPagoCarrito();
+            });
+        }
+
+        function guardarDatosPagoCarrito() {
+            const datos = {
+                metodo: localStorage.getItem("cristinaMetodoPago") || "TARJETA",
+                numeroTarjeta: document.getElementById("carritoNumTarjeta")?.value || "",
+                expiracion: document.getElementById("carritoExpTarjeta")?.value || "",
+                cvv: document.getElementById("carritoCvvTarjeta")?.value || "",
+                titular: document.getElementById("carritoTitularTarjeta")?.value || "",
+                numeroComprobante: document.getElementById("carritoComprobante")?.value || "",
+                telefonoPayphone: document.getElementById("carritoTelPayphone")?.value || ""
+            };
+            localStorage.setItem("cristinaDatosPago", JSON.stringify(datos));
+        }
+
+        ["carritoCvvTarjeta", "carritoTitularTarjeta", "carritoComprobante", "carritoTelPayphone"].forEach(id => {
+            const el = document.getElementById(id);
+            if (el) {
+                el.addEventListener("input", guardarDatosPagoCarrito);
+            }
+        });
+
+        // Restaurar selección guardada si existía
+        const metodoGuardado = localStorage.getItem("cristinaMetodoPago") || "TARJETA";
+        const radioGuardado = document.querySelector(`input[name="metodoPagoCarrito"][value="${metodoGuardado}"]`);
+        if (radioGuardado) {
+            radioGuardado.checked = true;
+        }
+        cambiarMetodoPagoCarrito(metodoGuardado);
+    </script>
 
 </body>
 </html>

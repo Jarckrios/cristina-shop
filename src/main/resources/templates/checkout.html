@@ -142,6 +142,10 @@
             border-top: 1px dashed #ddd;
         }
 
+        .metodo-contenido[hidden] {
+            display: none !important;
+        }
+
         .qr-caja {
             display: flex;
             align-items: center;
@@ -256,7 +260,7 @@
 
         <h1>Finalizar compra</h1>
 
-        <p>Ingresa los datos donde deseas recibir tu pedido y selecciona tu método de pago.</p>
+        <p>Ingresa los datos donde deseas recibir tu pedido y verifica tu método de pago.</p>
 
         <form class="checkout-formulario"
               th:action="@{/checkout}"
@@ -408,13 +412,13 @@
 
             </div>
 
-            <!-- SECCIÓN NUEVA: PASARELA DE PAGO DESPLEGABLE -->
+            <!-- PASARELA DE PAGO DESPLEGABLE -->
             <h2>Método de pago</h2>
 
             <div class="metodos-pago-lista">
 
                 <!-- 1. TARJETA DE CRÉDITO / DÉBITO -->
-                <div class="metodo-item" id="caja-TARJETA">
+                <div class="metodo-item activo" id="caja-TARJETA">
                     <label class="metodo-cabecera">
                         <span class="metodo-cabecera-izq">
                             <input type="radio"
@@ -538,7 +542,7 @@
             </div>
 
             <button type="submit" class="btn-confirmar" id="btnConfirmarPedido">
-                Pagar y confirmar pedido
+                Pagar con tarjeta y confirmar
             </button>
 
         </form>
@@ -701,25 +705,42 @@
             const metodos = ["TARJETA", "TRANSFERENCIA", "PAYPHONE"];
             const btnConfirmar = document.getElementById("btnConfirmarPedido");
 
+            // Campos por método para activar/desactivar required dinámicamente
+            const camposPorMetodo = {
+                "TARJETA": ["numeroTarjeta", "expiracion", "cvv", "titular"],
+                "TRANSFERENCIA": ["numeroComprobante"],
+                "PAYPHONE": ["telefonoPayphone"]
+            };
+
             metodos.forEach(m => {
                 const panel = document.getElementById("panel-" + m);
                 const caja = document.getElementById("caja-" + m);
+                const esActivo = (m === metodo);
 
-                if (m === metodo) {
-                    panel.hidden = false;
-                    caja.classList.add("activo");
-                } else {
-                    panel.hidden = true;
-                    caja.classList.remove("activo");
+                if (panel) {
+                    panel.hidden = !esActivo;
+                    panel.style.display = esActivo ? "block" : "none";
                 }
+                if (caja) {
+                    caja.classList.toggle("activo", esActivo);
+                }
+
+                (camposPorMetodo[m] || []).forEach(idCampo => {
+                    const input = document.getElementById(idCampo);
+                    if (input) {
+                        input.required = esActivo;
+                    }
+                });
             });
 
-            if (metodo === "TRANSFERENCIA") {
-                btnConfirmar.textContent = "Confirmar transferencia y pedido";
-            } else if (metodo === "PAYPHONE") {
-                btnConfirmar.textContent = "Cobrar con PayPhone y confirmar";
-            } else {
-                btnConfirmar.textContent = "Pagar con tarjeta y confirmar";
+            if (btnConfirmar) {
+                if (metodo === "TRANSFERENCIA") {
+                    btnConfirmar.textContent = "Confirmar transferencia y pedido";
+                } else if (metodo === "PAYPHONE") {
+                    btnConfirmar.textContent = "Cobrar con PayPhone y confirmar";
+                } else {
+                    btnConfirmar.textContent = "Pagar con tarjeta y confirmar";
+                }
             }
         }
 
@@ -744,11 +765,7 @@
             });
         }
 
-        // Inicializar panel activo según radio seleccionado (útil si vuelve con error)
-        const radioInicial = document.querySelector('input[name="metodoPago"]:checked');
-        seleccionarMetodoPago(radioInicial ? radioInicial.value : "TARJETA");
-
-        // --- LÓGICA EXISTENTE DE CUPÓN, PROVINCIAS Y CARRITO ---
+        // --- SINCRONIZACIÓN CON CARRITO (ENVÍO, CUPÓN Y PAGO) ---
         function actualizarDatosCompra() {
 
             const tipoGuardado =
@@ -771,6 +788,30 @@
             } else {
                 resumen.hidden = true;
             }
+
+            // Heredar método y datos de pago ingresados previamente en carrito.html
+            try {
+                const datosPago = JSON.parse(localStorage.getItem("cristinaDatosPago") || "null");
+                const metodoStorage = localStorage.getItem("cristinaMetodoPago");
+                const metodoFinal = (datosPago && datosPago.metodo) ? datosPago.metodo : metodoStorage;
+
+                if (metodoFinal) {
+                    const radioCheckout = document.querySelector(`input[name="metodoPago"][value="${metodoFinal}"]`);
+                    if (radioCheckout) {
+                        radioCheckout.checked = true;
+                        seleccionarMetodoPago(metodoFinal);
+                    }
+                }
+
+                if (datosPago) {
+                    if (datosPago.numeroTarjeta) document.getElementById("numeroTarjeta").value = datosPago.numeroTarjeta;
+                    if (datosPago.expiracion) document.getElementById("expiracion").value = datosPago.expiracion;
+                    if (datosPago.cvv) document.getElementById("cvv").value = datosPago.cvv;
+                    if (datosPago.titular) document.getElementById("titular").value = datosPago.titular;
+                    if (datosPago.numeroComprobante) document.getElementById("numeroComprobante").value = datosPago.numeroComprobante;
+                    if (datosPago.telefonoPayphone) document.getElementById("telefonoPayphone").value = datosPago.telefonoPayphone;
+                }
+            } catch (e) {}
         }
 
         function cargarProvincias() {
@@ -843,6 +884,9 @@
             cargarCantones(provinciaAnterior, ciudadAnterior);
         }
 
+        // Inicializar acordeón y sincronizar con localStorage
+        const radioInicial = document.querySelector('input[name="metodoPago"]:checked');
+        seleccionarMetodoPago(radioInicial ? radioInicial.value : "TARJETA");
         actualizarDatosCompra();
 
         document.getElementById("formCheckout")
@@ -874,7 +918,9 @@
                         cantidad: producto.cantidad
                     })));
 
-                actualizarDatosCompra();
+                // Limpiar datos temporales de tarjeta al enviar por seguridad
+                localStorage.removeItem("cristinaDatosPago");
+                localStorage.removeItem("cristinaMetodoPago");
             });
     </script>
 
